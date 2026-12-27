@@ -403,8 +403,22 @@ jobs:
           # doesn't read the manifest. The client takes it from the manifest, by hash.
           gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber changelog.json changelog-all.json
           gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber manifest.json.sig manifest.json
-          gh release edit "$latest" -R "$GITHUB_REPOSITORY" \
-            --notes "Always holds the newest $STREAM manifest. Now: [$VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }})."
+          # The full install under a name that never changes, so one link always downloads the newest build:
+          # https://github.com/<repo>/releases/download/<stream>-latest/osu-Kawata-<stream>.zip (README badges).
+          # The client never reads it; it installs from the manifest.
+          fixed="osu-Kawata-$STREAM.zip"
+          cp "${{ steps.cfg.outputs.zip }}" "$fixed"
+          for attempt in 1 2 3; do
+            gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber "$fixed" && break
+            [[ $attempt == 3 ]] && { echo "::error::could not upload $fixed to $latest"; exit 1; }
+            echo "upload failed (attempt $attempt), retrying"; sleep $((attempt * 10))
+          done
+          gh release edit "$latest" -R "$GITHUB_REPOSITORY" --notes "$(cat <<EOF
+          Always holds the newest $STREAM build. Now: [$VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }}).
+
+          **Download:** [\`$fixed\`](https://github.com/$GITHUB_REPOSITORY/releases/download/$latest/$fixed) (the same file as \`${{ steps.cfg.outputs.zip }}\`). This link always gives the newest $STREAM build.
+          EOF
+          )"
 
       - name: Summary
         if: always()
