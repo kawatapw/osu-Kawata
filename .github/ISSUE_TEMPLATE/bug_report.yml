@@ -1,0 +1,117 @@
+name: Bug report
+description: Something in the osu!Kawata client is broken, crashes, or won't update.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! This tracker is for the **osu!Kawata client**. Problems with your account, scores or the server go to Kawata staff instead.
+
+        Everything here is **public**, logs included.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the [existing issues](https://github.com/kawatapw/osu-Kawata/issues?q=is%3Aissue) and this hasn't been reported yet.
+          required: true
+        - label: I'm on the newest release of my stream (see the [releases page](https://github.com/kawatapw/osu-Kawata/releases)).
+  - type: dropdown
+    id: stream
+    attributes:
+      label: Release stream
+      options:
+        - Dev
+        - CE (Cutting Edge)
+        - Beta
+        - Stable
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Client version
+      description: The third line of `Logs/runtime.log` in your osu!Kawata folder, for example `osu! version b20261227.4cuttingedge`.
+      placeholder: b20261227.4cuttingedge
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 11
+        - Windows 10
+        - Older Windows
+        - Linux (Proton)
+        - Linux (Wine)
+        - macOS (Wine, CrossOver or similar)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: platform-details
+    attributes:
+      label: Linux and macOS details
+      description: Your Proton or Wine version, and whether you use gamescope, Lutris, Heroic, Bottles or a script.
+      placeholder: Proton-CachyOS 11.0, Heroic, gamescope
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the closest.
+      options:
+        - Crash or freeze
+        - Updating or installing
+        - Gameplay, mods or scoring
+        - Cheats (Relax, aim assist, Timewarp, changers, removers)
+        - Online, multiplayer, chat or spectating
+        - Menus, song select or options
+        - Skinning
+        - Editor
+        - Audio
+        - Graphics or the game window
+        - Input (keyboard, mouse, tablet)
+        - Replays
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include any error message, and a screenshot or clip if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If it involves a map, link it. If cheats were on, say which ones and their settings.
+      placeholder: |
+        1. Turn on Relax
+        2. Play https://osu.ppy.sh/beatmapsets/...
+        3. ...
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Often
+        - Sometimes
+        - Once so far
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Drag in the files from the `Logs` folder in your osu!Kawata folder: `runtime.log`, plus `update.log` for updater problems and `network.log` for connection problems.
+        The client hides your password hash, but the logs do contain your username and folder paths. Look them over before you attach them.
+      placeholder: Drop the log files here.

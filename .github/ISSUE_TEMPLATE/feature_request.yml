@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest something new for the osu!Kawata client, or a change to something that exists.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea for the client? Describe the problem it solves first: that makes it much easier to find the right fix.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the [existing issues](https://github.com/kawatapw/osu-Kawata/issues?q=is%3Aissue) and this hasn't been suggested yet.
+          required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay, mods or scoring
+        - Cheats (Relax, aim assist, Timewarp, changers, removers)
+        - Online, multiplayer, chat or spectating
+        - Menus, song select or options
+        - Skinning
+        - Editor
+        - Audio
+        - Graphics or the game window
+        - Input (keyboard, mouse, tablet)
+        - Updating or installing
+        - Linux, Wine or Proton
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      placeholder: When I ..., I can't ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything else you've considered?
+      description: Workarounds you use today, or how another client or osu!lazer does it.

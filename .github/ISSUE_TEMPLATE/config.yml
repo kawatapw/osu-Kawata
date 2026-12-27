@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Account, score or server problems
+    url: https://kawata.pw
+    about: These are handled by Kawata staff, not on this tracker.
+  - name: Download the client
+    url: https://github.com/kawatapw/osu-Kawata/releases
+    about: Every release has a full-install zip with the game files.
