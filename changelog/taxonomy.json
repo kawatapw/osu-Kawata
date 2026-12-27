@@ -1,0 +1,474 @@
+{
+  "format": 1,
+  "type": "kawata-changelog-taxonomy",
+  "types": [
+    {
+      "id": "new",
+      "name": "New",
+      "colour": "#66cc66",
+      "order": 0
+    },
+    {
+      "id": "improve",
+      "name": "Improved",
+      "colour": "#66ccff",
+      "order": 1
+    },
+    {
+      "id": "change",
+      "name": "Changed",
+      "colour": "#ff9944",
+      "order": 2
+    },
+    {
+      "id": "fix",
+      "name": "Fixed",
+      "colour": "#ffcc22",
+      "order": 3
+    },
+    {
+      "id": "remove",
+      "name": "Removed",
+      "colour": "#ff5566",
+      "order": 4
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "colour": "#bb88ff",
+      "order": 5
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "colour": "#ff66aa",
+      "order": 6
+    },
+    {
+      "id": "misc",
+      "name": "Misc",
+      "colour": "#aaaaaa",
+      "order": 7
+    }
+  ],
+  "categoryGroups": [
+    {
+      "id": "gameplay",
+      "name": "Gameplay",
+      "colour": "#ff66aa",
+      "order": 0
+    },
+    {
+      "id": "cheats",
+      "name": "Cheats",
+      "colour": "#ff4444",
+      "order": 1
+    },
+    {
+      "id": "interface",
+      "name": "Interface",
+      "colour": "#66ccff",
+      "order": 2
+    },
+    {
+      "id": "online",
+      "name": "Online",
+      "colour": "#66cc66",
+      "order": 3
+    },
+    {
+      "id": "editor",
+      "name": "Editor",
+      "colour": "#ffcc22",
+      "order": 4
+    },
+    {
+      "id": "system",
+      "name": "System",
+      "colour": "#bb88ff",
+      "order": 5
+    },
+    {
+      "id": "misc",
+      "name": "Misc",
+      "colour": "#aaaaaa",
+      "order": 6
+    }
+  ],
+  "categories": [
+    {
+      "id": "gameplay",
+      "name": "Gameplay",
+      "group": "gameplay",
+      "order": 0
+    },
+    {
+      "id": "mods",
+      "name": "Mods",
+      "group": "gameplay",
+      "order": 1
+    },
+    {
+      "id": "scoring",
+      "name": "Scoring",
+      "group": "gameplay",
+      "order": 2
+    },
+    {
+      "id": "replays",
+      "name": "Replays",
+      "group": "gameplay",
+      "order": 3
+    },
+    {
+      "id": "rulesets",
+      "name": "Rulesets",
+      "group": "gameplay",
+      "order": 4
+    },
+    {
+      "id": "cheats",
+      "name": "Cheats",
+      "group": "cheats",
+      "order": 5
+    },
+    {
+      "id": "cheats.relax",
+      "name": "Relax",
+      "group": "cheats",
+      "order": 6
+    },
+    {
+      "id": "cheats.aim-correction",
+      "name": "Aim Correction",
+      "group": "cheats",
+      "order": 7
+    },
+    {
+      "id": "cheats.aim-assist",
+      "name": "Aim Assist",
+      "group": "cheats",
+      "order": 8
+    },
+    {
+      "id": "cheats.timewarp",
+      "name": "Timewarp",
+      "group": "cheats",
+      "order": 9
+    },
+    {
+      "id": "cheats.changers",
+      "name": "AR/CS Changers",
+      "group": "cheats",
+      "order": 10
+    },
+    {
+      "id": "cheats.removers",
+      "name": "HD/FL Removers",
+      "group": "cheats",
+      "order": 11
+    },
+    {
+      "id": "menus",
+      "name": "Menus",
+      "group": "interface",
+      "order": 12
+    },
+    {
+      "id": "song-select",
+      "name": "Song Select",
+      "group": "interface",
+      "order": 13
+    },
+    {
+      "id": "options",
+      "name": "Options",
+      "group": "interface",
+      "order": 14
+    },
+    {
+      "id": "interface",
+      "name": "Interface",
+      "group": "interface",
+      "order": 15
+    },
+    {
+      "id": "skinning",
+      "name": "Skinning",
+      "group": "interface",
+      "order": 16
+    },
+    {
+      "id": "localisation",
+      "name": "Localisation",
+      "group": "interface",
+      "order": 17
+    },
+    {
+      "id": "online",
+      "name": "Online",
+      "group": "online",
+      "order": 18
+    },
+    {
+      "id": "multiplayer",
+      "name": "Multiplayer",
+      "group": "online",
+      "order": 19
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "group": "online",
+      "order": 20
+    },
+    {
+      "id": "spectating",
+      "name": "Spectating",
+      "group": "online",
+      "order": 21
+    },
+    {
+      "id": "editor",
+      "name": "Editor",
+      "group": "editor",
+      "order": 22
+    },
+    {
+      "id": "audio",
+      "name": "Audio",
+      "group": "system",
+      "order": 23
+    },
+    {
+      "id": "graphics",
+      "name": "Graphics",
+      "group": "system",
+      "order": 24
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "group": "system",
+      "order": 25
+    },
+    {
+      "id": "beatmaps",
+      "name": "Beatmaps",
+      "group": "system",
+      "order": 26
+    },
+    {
+      "id": "stability",
+      "name": "Stability",
+      "group": "system",
+      "order": 27
+    },
+    {
+      "id": "platform",
+      "name": "Platform",
+      "group": "system",
+      "order": 28
+    },
+    {
+      "id": "updater",
+      "name": "Updater",
+      "group": "system",
+      "order": 29
+    },
+    {
+      "id": "misc",
+      "name": "Misc",
+      "group": "misc",
+      "order": 30
+    }
+  ],
+  "tagGroups": [
+    {
+      "id": "availability",
+      "name": "Availability",
+      "order": 0
+    },
+    {
+      "id": "fixes",
+      "name": "What it fixes",
+      "order": 1
+    },
+    {
+      "id": "compatibility",
+      "name": "Compatibility",
+      "order": 2
+    },
+    {
+      "id": "platform",
+      "name": "Platform",
+      "order": 3
+    },
+    {
+      "id": "origin",
+      "name": "Origin",
+      "order": 4
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "order": 5
+    }
+  ],
+  "tags": [
+    {
+      "id": "server-gated",
+      "name": "Server-gated",
+      "group": "availability",
+      "description": "Works only on servers that allow it, as every cheat does",
+      "order": 0
+    },
+    {
+      "id": "server-update",
+      "name": "Needs server update",
+      "group": "availability",
+      "description": "Needs a Kawata server update to work fully",
+      "order": 1
+    },
+    {
+      "id": "experimental",
+      "name": "Experimental",
+      "group": "availability",
+      "description": "May change or go away; feedback wanted",
+      "order": 2
+    },
+    {
+      "id": "opt-in",
+      "name": "Opt-in",
+      "group": "availability",
+      "description": "Off by default; enable it in Options",
+      "order": 3
+    },
+    {
+      "id": "crash",
+      "name": "Crash",
+      "group": "fixes",
+      "description": "Fixes a crash",
+      "order": 4
+    },
+    {
+      "id": "regression",
+      "name": "Regression",
+      "group": "fixes",
+      "description": "Fixes something a recent release broke",
+      "order": 5
+    },
+    {
+      "id": "hotfix",
+      "name": "Hotfix",
+      "group": "fixes",
+      "description": "Shipped outside the usual cycle for an urgent problem",
+      "order": 6
+    },
+    {
+      "id": "known-issue",
+      "name": "Known issue",
+      "group": "fixes",
+      "description": "Ships with a known problem, explained in the entry",
+      "order": 7
+    },
+    {
+      "id": "config-reset",
+      "name": "Config reset",
+      "group": "compatibility",
+      "description": "Resets or migrates a setting",
+      "order": 8
+    },
+    {
+      "id": "default-changed",
+      "name": "Default changed",
+      "group": "compatibility",
+      "description": "A default value changed; existing settings are kept",
+      "order": 9
+    },
+    {
+      "id": "needs-restart",
+      "name": "Needs restart",
+      "group": "compatibility",
+      "description": "Takes effect after restarting the game",
+      "order": 10
+    },
+    {
+      "id": "needs-reinstall",
+      "name": "Needs reinstall",
+      "group": "compatibility",
+      "description": "Needs a manual full install",
+      "order": 11
+    },
+    {
+      "id": "replays",
+      "name": "Replays",
+      "group": "compatibility",
+      "description": "Changes how replays record or play back; older replays may differ",
+      "order": 12
+    },
+    {
+      "id": "score-submission",
+      "name": "Score submission",
+      "group": "compatibility",
+      "description": "Changes what's sent with scores, or when scores are submitted",
+      "order": 13
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "group": "platform",
+      "description": "Only affects Windows",
+      "order": 14
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "group": "platform",
+      "description": "Only affects Linux or Wine",
+      "order": 15
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "group": "origin",
+      "description": "Came from another stream",
+      "order": 16
+    },
+    {
+      "id": "from-lazer",
+      "name": "From lazer",
+      "group": "origin",
+      "description": "Brought over from osu! lazer, or modelled on it",
+      "order": 17
+    },
+    {
+      "id": "community",
+      "name": "Community",
+      "group": "origin",
+      "description": "Contributed or suggested by a player",
+      "order": 18
+    },
+    {
+      "id": "accessibility",
+      "name": "Accessibility",
+      "group": "other",
+      "description": "Helps players with accessibility needs",
+      "order": 19
+    },
+    {
+      "id": "privacy",
+      "name": "Privacy",
+      "group": "other",
+      "description": "Changes what data the client sends or stores",
+      "order": 20
+    },
+    {
+      "id": "reverted",
+      "name": "Reverted",
+      "group": "other",
+      "description": "Undoes an earlier change",
+      "order": 21
+    }
+  ]
+}

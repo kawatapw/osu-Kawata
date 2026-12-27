@@ -1,0 +1,1131 @@
+{
+  "format": 1,
+  "type": "kawata-changelog-history",
+  "stream": "dev",
+  "note": "Dev releases from before the signed updater, rebuilt from git history on 2026-12-27. These releases have no downloads.",
+  "releases": [
+    {
+      "version": "20260326.1",
+      "tag": null,
+      "published": "2026-03-27T03:23:51Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Text rendering is cached, so repeated text no longer re-renders",
+          "type": "performance",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The performance monitor breaks the game loop down further",
+          "type": "improve",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260325.1",
+      "tag": null,
+      "published": "2026-03-26T05:21:44Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Maple aim assist rewritten to run per play through the cheat manager",
+          "type": "improve",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Option to turn off the dedicated input thread, for troubleshooting",
+          "type": "new",
+          "category": "input",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Reworked Windows message handling and idle loop",
+          "type": "improve",
+          "category": "platform",
+          "tags": [
+            "windows"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Improved performance monitor",
+          "type": "improve",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260324.1",
+      "tag": null,
+      "published": "2026-03-24T21:03:59Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Fixed a crash while drawing sprites",
+          "type": "fix",
+          "category": "graphics",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260308.1",
+      "tag": null,
+      "published": "2026-03-08T17:09:13Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "German translation",
+          "type": "new",
+          "category": "localisation",
+          "tags": [],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260221.1",
+      "tag": null,
+      "published": "2026-02-21T09:09:36Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "More ranking screen values are checked before use, which prevents errors",
+          "type": "fix",
+          "category": "interface",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260220.1",
+      "tag": null,
+      "published": "2026-02-21T03:50:25Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "F7 cycles through the new frame limits too",
+          "type": "fix",
+          "category": "input",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Added missing interface text",
+          "type": "fix",
+          "category": "localisation",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Strict Timing gets a small timing window, so frame pacing no longer causes misses",
+          "type": "change",
+          "category": "cheats.relax",
+          "tags": [
+            "server-gated",
+            "known-issue"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "**Known issue:** a mistake in this change makes Strict Timing accept every timing, so it doesn't restrict hits at all. A fix is planned.",
+          "images": []
+        },
+        {
+          "title": "Scores are submitted with the beatmap hash",
+          "type": "fix",
+          "category": "online",
+          "tags": [
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260205.1",
+      "tag": null,
+      "published": "2026-02-05T13:05:58Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The default custom frame limit is 240 (was 24)",
+          "type": "change",
+          "category": "graphics",
+          "tags": [
+            "default-changed"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260131.1",
+      "tag": null,
+      "published": "2026-01-31T18:16:33Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The main menu's top bar layout is improved",
+          "type": "improve",
+          "category": "menus",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Better error handling while processing beatmaps",
+          "type": "fix",
+          "category": "beatmaps",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The ranking screen no longer crashes when pp values are missing",
+          "type": "fix",
+          "category": "interface",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260130.1",
+      "tag": null,
+      "published": "2026-01-30T08:38:13Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Lazer-style song select thumbnails scale correctly on 4:3 screens",
+          "type": "fix",
+          "category": "song-select",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260129.1",
+      "tag": null,
+      "published": "2026-01-29T17:59:39Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Skooter Relax overhaul, with new restriction toggles: No Early Hits, No Wait Late and Strict Timing",
+          "type": "new",
+          "category": "cheats.relax",
+          "tags": [
+            "server-gated"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "All cheats now run through one central cheat manager.",
+          "images": []
+        },
+        {
+          "title": "Removed the OsuBuddy cheats",
+          "type": "remove",
+          "category": "cheats",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260121.1",
+      "tag": null,
+      "published": "2026-01-21T21:40:21Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Aim Correction's range limit is back to 60 (was 50)",
+          "type": "change",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260112.1",
+      "tag": null,
+      "published": "2026-01-12T22:59:21Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Maple aim assist resets properly on retry and when switching modes",
+          "type": "fix",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "Replaces the extra checks from the previous Maple change, which didn't fix the problem.",
+          "images": []
+        },
+        {
+          "title": "Song select and the beatmap list are faster",
+          "type": "performance",
+          "category": "song-select",
+          "tags": [
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260111.1",
+      "tag": null,
+      "published": "2026-01-12T00:42:56Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Servers no longer show as offline by mistake in the server list",
+          "type": "fix",
+          "category": "online",
+          "tags": [
+            "regression"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260109.1",
+      "tag": null,
+      "published": "2026-01-09T19:11:43Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "New options in Miscellaneous: instant menu navigation, copy screenshots to clipboard, instant combo counter, instant score display, skip startup screen, and show unstable rate",
+          "type": "new",
+          "category": "options",
+          "tags": [
+            "opt-in"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "osu!direct downloads and web requests work properly on .NET 8",
+          "type": "fix",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "Web requests were rewritten on `System.Net.Http`.",
+          "images": []
+        },
+        {
+          "title": "Screenshots no longer look oversaturated",
+          "type": "fix",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260108.1",
+      "tag": null,
+      "published": "2026-01-08T21:18:46Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Cheats allocate far less memory every frame",
+          "type": "performance",
+          "category": "cheats",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Sprite drawing refactored, with a debug toggle to switch back",
+          "type": "performance",
+          "category": "graphics",
+          "tags": [
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Error reports include IL offsets, which makes crashes easier to trace",
+          "type": "improve",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Maple V-L1 minimum and maximum values tweaked",
+          "type": "change",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "New default volumes: master 30% (was 100%), effects 90% (was 80%)",
+          "type": "change",
+          "category": "audio",
+          "tags": [
+            "default-changed"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "Existing settings are kept.",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20251202.1",
+      "tag": null,
+      "published": "2025-12-03T02:06:52Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Maple aim assist checks its values more carefully",
+          "type": "improve",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250714.1",
+      "tag": null,
+      "published": "2025-07-15T01:00:56Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Clearer stack traces in crash logs",
+          "type": "improve",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250704.1",
+      "tag": null,
+      "published": "2025-07-04T23:56:57Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Fixed a crash in Maple aim assist caused by a broken null check",
+          "type": "fix",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "crash",
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The updater was modernised for .NET 8",
+          "type": "improve",
+          "category": "updater",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250506.1",
+      "tag": null,
+      "published": "2025-05-06T17:25:27Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The FPS display's input tooltip shows the right values",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Links open again, including ones without http:// in front",
+          "type": "fix",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250505.1",
+      "tag": null,
+      "published": "2025-05-05T16:37:19Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "New frame limiter modes: Power Saving, Optimal (S) and Optimal (K)",
+          "type": "new",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Shortcut tasks in the Windows taskbar jump list",
+          "type": "new",
+          "category": "interface",
+          "tags": [
+            "windows"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250503.1",
+      "tag": null,
+      "published": "2025-05-03T13:25:46Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Spinner HP drain is correct again, and HP overkill matches the 2023 osu! behaviour",
+          "type": "fix",
+          "category": "gameplay",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250501.1",
+      "tag": null,
+      "published": "2025-05-02T03:00:06Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Updates no longer fail while extracting zip files",
+          "type": "fix",
+          "category": "updater",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "More thread-safety work, which may reduce stutters",
+          "type": "performance",
+          "category": "stability",
+          "tags": [
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250430.1",
+      "tag": null,
+      "published": "2025-05-01T05:27:05Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Scores submit again",
+          "type": "fix",
+          "category": "online",
+          "tags": [
+            "regression",
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Higher input polling rates",
+          "type": "new",
+          "category": "input",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Frame timing uses nanosecond precision, and game threads are named for diagnostics",
+          "type": "performance",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Thread-safety overhaul",
+          "type": "performance",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250428.1",
+      "tag": null,
+      "published": "2025-04-29T03:57:32Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The OsuBuddy aim assist is turned off for now",
+          "type": "remove",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250426.1",
+      "tag": null,
+      "published": "2025-04-27T02:21:20Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "osu!Kawata Dev now runs as a 64-bit .NET 8 application",
+          "type": "new",
+          "category": "platform",
+          "tags": [
+            "experimental",
+            "needs-reinstall"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "The first Dev build on .NET 8 and x64. It's a separate install from the 32-bit streams.",
+          "images": []
+        },
+        {
+          "title": "64-bit native libraries: bass_fx, ANGLE (libEGL, libGLESv2) and pthreads",
+          "type": "change",
+          "category": "platform",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Background work moved from the old thread pool to .NET tasks",
+          "type": "performance",
+          "category": "stability",
+          "tags": [
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    }
+  ]
+}
