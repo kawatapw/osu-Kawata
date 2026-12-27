@@ -135,6 +135,7 @@ jobs:
           dotnet-version: 8.0.417
 
       - name: Set up MSBuild
+        id: msbuild
         if: steps.cfg.outputs.framework == 'net48'
         uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
 
@@ -169,10 +170,22 @@ jobs:
             "osu!gameplay\\osu!gameplay.csproj", "osu!ui\\osu!ui.csproj", "ouenresources\\osudata.csproj"]}}
           EOF
           props=(-p:Configuration=${{ steps.cfg.outputs.configuration }} "-p:Platform=${{ steps.cfg.outputs.platform }}")
+          # Call MSBuild.exe by its full path: Git Bash doesn't find the "msbuild" that setup-msbuild adds to PATH.
+          dir='${{ steps.msbuild.outputs.msbuildPath }}'
+          if [[ -z "$dir" ]]; then
+            vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+            exe=$(MSYS_NO_PATHCONV=1 "$vswhere" -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | head -1 | tr -d '\r')
+            dir=$(dirname "$exe")
+          fi
+          msbuild_exe="$(cygpath -u "$dir")/MSBuild.exe"
+          [[ -f "$msbuild_exe" ]] || { echo "::error::MSBuild.exe not found (looked in '$dir')"; exit 1; }
+          echo "MSBuild: $msbuild_exe"
+          msbuild() { MSYS_NO_PATHCONV=1 "$msbuild_exe" "$@"; }
+          msbuild -version -nologo | tail -1
           # Packages come from packages.config. Obfuscation is off on every stream (vault task ewasvq9), so
           # Eazfuscator is told to skip even where the package is still referenced.
-          MSYS_NO_PATHCONV=1 msbuild "osu!game.slnf" -t:Restore -p:RestorePackagesConfig=true "${props[@]}" -v:minimal -nologo
-          MSYS_NO_PATHCONV=1 msbuild "osu!game.slnf" -m "${props[@]}" \
+          msbuild "osu!game.slnf" -t:Restore -p:RestorePackagesConfig=true "${props[@]}" -v:minimal -nologo
+          msbuild "osu!game.slnf" -m "${props[@]}" \
             -p:KawataVersion="$VERSION" -p:Year=${{ steps.cfg.outputs.year }} -p:Month=${{ steps.cfg.outputs.month }} -p:Day=${{ steps.cfg.outputs.day }} -p:CodeRevision=${{ steps.cfg.outputs.rev }} \
             -p:EazfuscatorSkipExecution=true \
             -v:minimal -nologo -clp:ErrorsOnly
