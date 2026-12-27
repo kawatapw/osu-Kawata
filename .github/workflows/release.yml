@@ -212,11 +212,18 @@ jobs:
           if [[ "${{ steps.cfg.outputs.framework }}" == net48 ]]; then
             game="osu!.exe"; required=("osu!.exe" "osu!.exe.config" "osu!common.dll" "osu!gameplay.dll" "osu!ui.dll" BouncyCastle.Cryptography.dll bass.dll avcodec-51.dll libEGL.dll)
           else
-            game="osu!.Game.dll"; required=("osu!.exe" "osu!.Game.dll" "osu!common.dll" BouncyCastle.Cryptography.dll bass.dll avcodec-51.dll libEGL.dll)
+            game="osu!.Game.dll"; required=("osu!.exe" "osu!.dll" "osu!.Game.dll" "osu!common.dll" bass.dll avcodec-51.dll libEGL.dll)
           fi
           for f in "${required[@]}"; do
             [[ -f "out/$f" ]] || { echo "::error::out/$f is missing"; exit 1; }
           done
+          # The updater needs BouncyCastle to check signatures. net48 ships it loose; on .NET 8 Costura embeds it
+          # in osu!.dll (osu!win/FodyWeavers.xml), so there it is either loose or a Costura resource.
+          if [[ ! -f out/BouncyCastle.Cryptography.dll ]]; then
+            python -c 'import sys; sys.exit(b"costura.bouncycastle.cryptography.dll" not in open(sys.argv[1], "rb").read().lower())' "out/osu!.dll" \
+              || { echo "::error::BouncyCastle.Cryptography.dll is neither in out/ nor embedded in out/osu!.dll"; exit 1; }
+            echo "BouncyCastle: embedded in osu!.dll"
+          fi
           # The version the game reads at runtime (General_Version.cs), from its assembly metadata.
           python release/tools/check_build_version.py "out/$game" "$VERSION"
           echo "$(find out -type f | wc -l) files, $(du -sh out | cut -f1)"
