@@ -164,6 +164,13 @@ A **mirror** is a base URL. Files are laid out as `<mirror>/<tag>/<asset>`.
 
 Any failure means: **stop, delete the staging folder, change nothing in the install**, and try the next mirror.
 
+**With more than one mirror**, a client checks steps 1-4 on every mirror (only the four small files), then:
+- it takes the key list with the highest `serial` that verified, and checks **every** manifest again against that key list, so an older key list can't vouch for a key that a newer one revoked;
+- it installs the **newest** `version` among the manifests that pass, downloading from the mirrors that serve it, in order;
+- it remembers the newest version it has seen, and warns if every mirror is behind it.
+
+A mirror can then hold an update back only if every mirror does, and it can never make a client install anything unsigned or older.
+
 1. Download `keys.json` and `keys.json.sig`. The signature's `keyId` must be one of the compiled-in root keys, and the signature must verify with the context `kawata-keylist-v1\n`.
 2. In `keys.json`: `type` is `kawata-keylist`, `format` is 1, and `serial` ≥ the highest serial accepted before. Then store `serial`.
 3. Download `manifest.json` and `manifest.json.sig`. Its `keyId` must be in `keys` (and not in `revoked`), its `streams` must include the manifest's `stream`, and the signature must verify with the context `kawata-manifest-v1\n`.
