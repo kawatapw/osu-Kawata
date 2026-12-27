@@ -170,7 +170,7 @@ Any failure means: **stop, delete the staging folder, change nothing in the inst
 4. In the manifest:
    - `type` and `format` are right, and `minKeylistSerial` ≤ the key list's `serial`;
    - `stream`, `framework` and `arch` **equal this install's**, so a net48 install never takes a .NET 8 build, or the reverse;
-   - `version` > the installed version, unless the user asked for a repair.
+   - `version` > the installed version: install it. Equal: only replace files that don't match (a repair), never anything else. Lower: do nothing, so a newer build is never downgraded.
 5. Every `path` and `delete` entry is safe:
    - not empty;
    - no `..` segment, no leading `/` or `\`, no drive letter or `:`;
