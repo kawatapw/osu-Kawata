@@ -148,12 +148,13 @@ jobs:
           printf '{"sdk":{"version":"8.0.417","rollForward":"disable"}}' > global.json
           # The version comes from the inputs, not the runner's clock (DateVersioning.targets reads these).
           # SatelliteResourceLanguages=en: leave out the runtime's translated error messages (13 folders, ~220 files).
+          # KawataVersion for DateVersioning.targets as of 2026-12-27; Year/Month/Day/CodeRevision for older refs.
+          # (No comments inside the command below: a comment line ends a backslash-continued command.)
           dotnet publish "osu!win/osu!win.csproj" \
             -c "${{ steps.cfg.outputs.configuration }}" -p:Platform=${{ steps.cfg.outputs.arch }} \
             -r win-${{ steps.cfg.outputs.arch }} --self-contained true \
             -p:ErrorOnDuplicatePublishOutputFiles=false \
             -p:SatelliteResourceLanguages=en \
-            # KawataVersion for DateVersioning.targets as of 2026-12-27; Year/Month/Day/CodeRevision for older refs.
             -p:KawataVersion="$VERSION" \
             -p:Year=${{ steps.cfg.outputs.year }} -p:Month=${{ steps.cfg.outputs.month }} -p:Day=${{ steps.cfg.outputs.day }} -p:CodeRevision=${{ steps.cfg.outputs.rev }} \
             -o "$GITHUB_WORKSPACE/out" -v minimal -clp:ErrorsOnly
