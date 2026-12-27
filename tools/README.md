@@ -56,6 +56,21 @@ Upload everything in `upload/`, plus `manifest.json`, `manifest.json.sig`, `keys
 
 The manifest step leaves out user data and leftovers that may sit in a build folder: `*.cfg`, `*.db`, `*.osr`, logs, `Songs/`, `Skins/`, `Replays/` and the updater's own staging folders. Add more with `--exclude`.
 
+## Changelogs
+
+Each player-facing change adds a Markdown file to `changelog.d/` on its source branch; `changelog.d/README.md` there has the fields. At release:
+
+```bash
+python3 kawata_release.py changelog --entries ../osu-stable/changelog.d \
+    --taxonomy ../changelog/taxonomy.json --stream dev --version 20261228.1 \
+    --previous changelog-all.json \
+    --asset-base https://github.com/kawatapw/osu-Kawata/releases/download/dev-20261228.1/ \
+    --assets-out upload/
+```
+`--previous` is the `changelog-all.json` from `dev-latest`. On a stream's first release there isn't one: pass `--history ../changelog/history/dev.json` instead.
+
+It writes `changelog.json`, `changelog-all.json` and `changelog-notes.md` (the GitHub release text), and stages images in `upload/`. Pass `--changelog changelog.json` to `manifest` so the signature covers it. Needs `pip install PyYAML` as well. The release workflow does all of this.
+
 ## If a release key leaks
 1. `keylist revoke --id <id> --reason "…"`, then add a new release key.
 2. Re-sign `keys.json` with the root key, and publish it with the next release (and on every `-latest` release).

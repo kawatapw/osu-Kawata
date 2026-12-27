@@ -90,7 +90,9 @@ The signed message is a **context string plus the file's bytes**:
     }
   ],
   "delete": ["obsolete.dll"],
-  "fullInstall": { "asset": "osu-Kawata-dev-20261226.1.zip", "size": 98765432, "sha256": "<64 hex>" }
+  "fullInstall": { "asset": "osu-Kawata-dev-20261226.1.zip", "size": 98765432, "sha256": "<64 hex>" },
+  "commit": "<40 hex>",
+  "changelog": { "asset": "<sha256>", "size": 44012, "sha256": "<sha256>" }
 }
 ```
 
@@ -101,6 +103,50 @@ The signed message is a **context string plus the file's bytes**:
 - `patches` is optional (phase 5). A patch applies only to a local file whose SHA-256 equals `from`, and the patched result must equal the file's `sha256`.
 - `delete` is optional: files the update removes. Same path rules as `path`.
 - `fullInstall` is the manual-install zip shipped with every release.
+- `commit` is optional: the `osu-stable` commit the build came from.
+- `changelog` is optional: this release's `changelog.json` (section 4a), stored under its SHA-256 like a file. It's never installed. Because the manifest lists it by hash, the manifest's signature covers it, and through it every changelog image.
+
+## 4a. Changelog (`changelog.json`)
+
+Built by `kawata_release.py changelog` from the source branch's `changelog.d/` entries, the stream's previous `changelog-all.json`, and (on a stream's first release) `changelog/history/<stream>.json`. Types, categories and tags come from `changelog/taxonomy.json`, which the file carries a copy of, so a client can draw ids it wasn't built with.
+
+```json
+{
+  "format": 1,
+  "type": "kawata-changelog",
+  "stream": "dev",
+  "issueBase": "https://github.com/kawatapw/osu-Kawata/issues/",
+  "releaseBase": "https://github.com/kawatapw/osu-Kawata/releases/tag/",
+  "taxonomy": { "types": [], "categoryGroups": [], "categories": [], "tagGroups": [], "tags": [] },
+  "releases": [
+    {
+      "version": "20261227.1",
+      "tag": "dev-20261227.1",
+      "published": "2026-12-27T18:00:00Z",
+      "entries": [
+        {
+          "id": "relax-maple-load-crash",
+          "title": "Relax and Maple aim assist no longer crash the game when a map loads",
+          "type": "fix",
+          "category": "cheats",
+          "tags": ["crash", "server-gated"],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [{ "name": "TheFantasticLoki", "github": "TheFantasticLoki" }],
+          "message": "Markdown. Image links point at <mirror>/<tag>/<sha256>.<ext>.",
+          "images": [{ "asset": "<sha256>.png", "size": 48213, "sha256": "<sha256>" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `releases` is newest first. `changelog.json` holds the last 50; `changelog-all.json` (on `<stream>-latest` only, not signed) holds all of them, for the website and the next release.
+- `id` is the entry's file name without `.md`. An entry whose id is already in an earlier release isn't published again, so a stream's next release takes exactly the entries that are new on its branch, including ones that came with a port.
+- Releases from before the signed updater have `"tag": null` and `"backfilled": true`, and their entries have no `id`. They have no downloads.
+- An unknown `type`, `category` or tag id is drawn as `misc`. Clients show only their own stream's changelog.
 
 ## 5. Where clients find things
 
@@ -111,8 +157,8 @@ A **mirror** is a base URL. Files are laid out as `<mirror>/<tag>/<asset>`.
 | GitHub releases | `https://github.com/kawatapw/osu-Kawata/releases/download` |
 | Kawata web (later) | to be decided when the server is back |
 
-- **Every build** is a release tagged `<stream>-<version>`, holding the assets, `manifest.json`, `manifest.json.sig`, `keys.json` and `keys.json.sig`.
-- **The latest build of each stream** is a rolling release tagged `<stream>-latest`, whose `manifest.json`, `manifest.json.sig`, `keys.json` and `keys.json.sig` are replaced on every publish. A client asks `<mirror>/<stream>-latest/manifest.json`, then downloads assets from `<mirror>/<tag>/…`, where `tag` comes from that manifest.
+- **Every build** is a release tagged `<stream>-<version>`, holding the assets (including the changelog and its images), `manifest.json`, `manifest.json.sig`, `keys.json` and `keys.json.sig`.
+- **The latest build of each stream** is a rolling release tagged `<stream>-latest`, whose `manifest.json`, `manifest.json.sig`, `keys.json`, `keys.json.sig`, `changelog.json` and `changelog-all.json` are replaced on every publish. A client asks `<mirror>/<stream>-latest/manifest.json`, then downloads assets from `<mirror>/<tag>/…`, where `tag` comes from that manifest.
 
 ## 6. What the client must check, in this order
 
@@ -132,6 +178,7 @@ Any failure means: **stop, delete the staging folder, change nothing in the inst
    - after joining with the install folder it still resolves inside it.
 6. Download each needed asset into staging. Its size and SHA-256 must match before it's used. For a patch, check the patch's hash, apply it, then check the result against the file's `sha256`; on any mismatch, fall back to the full file.
 7. Only when **every** file is staged and verified, move them into place (and process `delete`).
+8. The changelog, if the manifest has one: download it like a file and check its size and SHA-256. It must be `kawata-changelog` for this stream. Show it only after this check; a changelog failure never blocks the update itself. Images are checked against `images` before they're shown.
 
 ## 7. Versioning of this format
 

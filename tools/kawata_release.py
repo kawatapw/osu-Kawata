@@ -8,8 +8,9 @@ Commands:
   manifest  Build manifest.json for a build folder, and stage its assets.
   sign      Sign keys.json (with a root key) or manifest.json (with a release key).
   verify    Check keys.json and a manifest exactly as the client will.
+  changelog Build changelog.json and the release notes from changelog.d/ entries.
 
-Private keys are never printed. Requires: pip install cryptography
+Private keys are never printed. Requires: pip install cryptography (and PyYAML for changelog)
 """
 import argparse
 import base64
@@ -40,6 +41,7 @@ FRAMEWORKS = ("net48", "net8.0")
 ARCHES = ("x86", "x64")
 VERSION_RE = re.compile(r"^\d{8}\.\d+$")
 PASSPHRASE_ENV = "KAWATA_KEY_PASSPHRASE"
+CHANGELOG_TYPE = "kawata-changelog"
 
 # Never published: user data and build leftovers that may sit in an output folder.
 DEFAULT_EXCLUDES = [
@@ -287,6 +289,17 @@ def cmd_manifest(args):
             if not safe_relpath(d):
                 raise Fail(f"unsafe --delete path: {d}")
         m["delete"] = sorted(set(args.delete))
+    if args.commit:
+        if not re.fullmatch(r"[0-9a-f]{40}", args.commit):
+            raise Fail("--commit must be a full 40-character commit hash")
+        m["commit"] = args.commit
+    if args.changelog:
+        c = Path(args.changelog)
+        _, cl = load_json_bytes(c)
+        if cl.get("type") != CHANGELOG_TYPE or cl.get("stream") != args.stream:
+            raise Fail(f"{c} is not a changelog for stream {args.stream}")
+        digest = sha256_file(c)
+        m["changelog"] = {"asset": digest, "size": c.stat().st_size, "sha256": digest}
     if args.full_install:
         z = Path(args.full_install)
         m["fullInstall"] = {"asset": z.name, "size": z.stat().st_size, "sha256": sha256_file(z)}
@@ -299,6 +312,8 @@ def cmd_manifest(args):
                 shutil.copyfile(root / f["path"], dst)
         if args.full_install:
             shutil.copyfile(args.full_install, out / Path(args.full_install).name)
+        if args.changelog:
+            shutil.copyfile(args.changelog, out / m["changelog"]["asset"])
         print(f"staged {len({f['asset'] for f in files})} assets in {out}")
     dump_json(m, args.out)
     total = sum(f["size"] for f in files)
@@ -372,6 +387,20 @@ def check_manifest(kl, m_path, expect, assets_dir):
                 raise Fail(f"missing asset {f['asset']} for {f['path']}")
             if a.stat().st_size != f["size"] or sha256_file(a) != f["sha256"]:
                 raise Fail(f"asset for {f['path']} does not match its hash")
+        cl = m.get("changelog")
+        if cl:
+            a = Path(assets_dir) / cl["asset"]
+            if not a.is_file() or a.stat().st_size != cl["size"] or sha256_file(a) != cl["sha256"]:
+                raise Fail("the changelog asset is missing or does not match its hash")
+            _, doc = load_json_bytes(a)
+            if doc.get("type") != CHANGELOG_TYPE or doc.get("stream") != m["stream"]:
+                raise Fail("the changelog asset is for another stream")
+            for r in doc.get("releases", []):
+                for e in r.get("entries", []):
+                    for img in e.get("images", []):
+                        ia = Path(assets_dir) / img["asset"]
+                        if ia.is_file() and (ia.stat().st_size != img["size"] or sha256_file(ia) != img["sha256"]):
+                            raise Fail(f"changelog image {img['asset']} does not match its hash")
     return m
 
 
@@ -385,7 +414,226 @@ def cmd_verify(args):
         if args.installed_version and version_key(m["version"]) <= version_key(args.installed_version):
             raise Fail(f"manifest version {m['version']} is not newer than installed {args.installed_version}")
         print(f"OK  manifest: {m['tag']} ({m['framework']}/{m['arch']}), {len(m['files'])} files"
+              + (", changelog" if m.get("changelog") else "")
               + (", all assets match" if args.assets else ""))
+
+
+# ---------- changelog ----------
+
+ENTRY_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
+GITHUB_LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
+ENTRY_FIELDS = {"title", "type", "category", "tags", "major", "issues", "links", "author", "github", "hidden"}
+IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+IMAGE_MAX = 10 * 1024 * 1024
+IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
+
+
+def load_taxonomy(path):
+    _, t = load_json_bytes(path)
+    if t.get("type") != "kawata-changelog-taxonomy" or t.get("format") != FORMAT:
+        raise Fail(f"{path} is not a format {FORMAT} changelog taxonomy")
+    groups = {g["id"] for g in t["categoryGroups"]}
+    tag_groups = {g["id"] for g in t["tagGroups"]}
+    for c in t["categories"]:
+        if c["group"] not in groups:
+            raise Fail(f"taxonomy: category {c['id']} has unknown group {c['group']}")
+    for g in t["tags"]:
+        if g["group"] not in tag_groups:
+            raise Fail(f"taxonomy: tag {g['id']} has unknown group {g['group']}")
+    return t
+
+
+def as_list(v):
+    if v is None:
+        return []
+    return v if isinstance(v, list) else [v]
+
+
+def check_entry(e, tax, where):
+    """Shared rules for new entries and for history entries."""
+    ids = {k: {x["id"] for x in tax[k]} for k in ("types", "categories", "tags")}
+    title = e.get("title")
+    if not isinstance(title, str) or not title.strip() or "\n" in title or len(title) > 200:
+        raise Fail(f"{where}: title must be one line of 1-200 characters")
+    if e.get("type") not in ids["types"]:
+        raise Fail(f"{where}: unknown type {e.get('type')!r}")
+    if e.get("category") not in ids["categories"]:
+        raise Fail(f"{where}: unknown category {e.get('category')!r}")
+    for g in e.get("tags", []):
+        if g not in ids["tags"]:
+            raise Fail(f"{where}: unknown tag {g!r}")
+    if len(set(e.get("tags", []))) != len(e.get("tags", [])):
+        raise Fail(f"{where}: a tag is listed twice")
+    if not isinstance(e.get("major", False), bool):
+        raise Fail(f"{where}: major must be true or false")
+    for i in e.get("issues", []):
+        if not isinstance(i, int) or isinstance(i, bool) or i < 1:
+            raise Fail(f"{where}: issues must be issue numbers")
+    for l in e.get("links", []):
+        if not isinstance(l, dict) or set(l) != {"text", "url"} or not str(l["url"]).startswith("https://"):
+            raise Fail(f"{where}: each link needs text and an https:// url")
+    for a in e.get("authors", []):
+        if not a.get("name") or (a.get("github") is not None and not GITHUB_LOGIN_RE.match(a["github"])):
+            raise Fail(f"{where}: bad author {a!r}")
+
+
+def parse_entry(path, tax, asset_base, assets_out):
+    try:
+        import yaml
+    except ImportError:
+        raise Fail("the changelog command needs PyYAML: pip install PyYAML")
+    stem = path.stem
+    if not ENTRY_ID_RE.match(stem):
+        raise Fail(f"{path.name}: file names must be lowercase letters, digits and dashes")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    if not m:
+        raise Fail(f"{path.name}: must start with a --- front matter block")
+    try:
+        fm = yaml.safe_load(m.group(1)) or {}
+    except yaml.YAMLError as ex:
+        raise Fail(f"{path.name}: front matter is not valid YAML ({ex})")
+    if not isinstance(fm, dict):
+        raise Fail(f"{path.name}: front matter must be key: value pairs")
+    unknown = set(fm) - ENTRY_FIELDS
+    if unknown:
+        raise Fail(f"{path.name}: unknown field(s) {', '.join(sorted(unknown))}")
+    if fm.get("hidden") is True:
+        return None
+    names, logins = as_list(fm.get("author")), as_list(fm.get("github"))
+    if logins and len(logins) != len(names):
+        raise Fail(f"{path.name}: github must list one login per author")
+    authors = [{"name": str(n), **({"github": str(logins[i])} if logins and logins[i] else {})}
+               for i, n in enumerate(names)]
+    message = m.group(2).strip()
+    images = []
+
+    def put_image(match):
+        alt, ref = match.group(1), match.group(2)
+        if re.match(r"^[a-z]+://", ref):
+            raise Fail(f"{path.name}: images must be files next to the entry, not links ({ref})")
+        if not safe_relpath(ref):
+            raise Fail(f"{path.name}: unsafe image path {ref!r}")
+        img = path.parent / ref
+        ext = img.suffix.lower()
+        if ext not in IMAGE_TYPES or not img.is_file():
+            raise Fail(f"{path.name}: image {ref} is missing or not png/jpg/gif/webp")
+        if img.stat().st_size > IMAGE_MAX:
+            raise Fail(f"{path.name}: image {ref} is over 10 MB")
+        digest = sha256_file(img)
+        asset = digest + ext
+        Path(assets_out).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(img, Path(assets_out) / asset)
+        if not any(i["asset"] == asset for i in images):
+            images.append({"asset": asset, "size": img.stat().st_size, "sha256": digest})
+        return f"![{alt}]({asset_base}{asset})"
+
+    message = IMAGE_RE.sub(put_image, message)
+    e = {"id": stem, "title": str(fm.get("title", "")).strip(), "type": fm.get("type"),
+         "category": fm.get("category"), "tags": as_list(fm.get("tags")), "major": fm.get("major", False),
+         "issues": as_list(fm.get("issues")), "links": as_list(fm.get("links")), "authors": authors,
+         "message": message, "images": images}
+    check_entry(e, tax, path.name)
+    return e
+
+
+def load_releases(path, stream, kind):
+    _, doc = load_json_bytes(path)
+    if doc.get("type") != kind or doc.get("stream") != stream:
+        raise Fail(f"{path} is not a {kind} for stream {stream}")
+    return doc["releases"]
+
+
+def render_notes(release, tax, issue_base):
+    tn = {t["id"]: t["name"] for t in tax["types"]}
+    cats = {c["id"]: c for c in tax["categories"]}
+    corder = {c["id"]: c["order"] for c in tax["categories"]}
+    gname = {g["id"]: g["name"] for g in tax["categoryGroups"]}
+    gorder = {g["id"]: g["order"] for g in tax["categoryGroups"]}
+    torder = {t["id"]: t["order"] for t in tax["types"]}
+
+    def block(e):
+        title = f"**{tn[e['type']]}:** {e['title']}"
+        if e["issues"]:
+            title += " (" + ", ".join(f"[#{i}]({issue_base}{i})" for i in e["issues"]) + ")"
+        meta = []
+        if e["tags"]:
+            meta.append(" ".join(f"`{t}`" for t in e["tags"]))
+        if e["authors"]:
+            meta.append("by " + ", ".join(f"[{a['name']}](https://github.com/{a['github']})" if a.get("github")
+                                           else a["name"] for a in e["authors"]))
+        out = ["- " + title] + (["  " + " · ".join(meta)] if meta else [])
+        if e["message"]:
+            out += [""] + ["  " + l if l else "" for l in e["message"].split("\n")]
+        if e["links"]:
+            out += [""] + ["  " + " · ".join(f"[{l['text']}]({l['url']})" for l in e["links"])]
+        return out + [""]
+
+    entries = sorted(release["entries"], key=lambda e: (gorder[cats[e["category"]]["group"]],
+                                                        corder[e["category"]], torder[e["type"]]))
+    if not entries:
+        return "No player-facing changes in this release.\n"
+    out = []
+    major = [e for e in entries if e["major"]]
+    if major:
+        out += ["## Highlights", ""]
+        for e in major:
+            out += block(e)
+    group = None
+    for e in (e for e in entries if not e["major"]):
+        g = cats[e["category"]]["group"]
+        if g != group:
+            group = g
+            out += [f"## {gname[g]}", ""]
+        out += block(e)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def cmd_changelog(args):
+    if not VERSION_RE.match(args.version):
+        raise Fail("--version must look like YYYYMMDD.N")
+    if not args.asset_base.endswith("/"):
+        raise Fail("--asset-base must end in /")
+    tax = load_taxonomy(args.taxonomy)
+    tag = args.tag or f"{args.stream}-{args.version}"
+    if args.previous:
+        older = load_releases(args.previous, args.stream, CHANGELOG_TYPE)
+        if args.history:
+            print("note: --history is ignored after the stream's first release (it is already in --previous)")
+    else:
+        older = load_releases(args.history, args.stream, "kawata-changelog-history") if args.history else []
+        for r in older:
+            for e in r["entries"]:
+                check_entry(e, tax, f"history {r['version']}")
+    if any(version_key(r["version"]) >= version_key(args.version) for r in older):
+        raise Fail(f"{args.version} is not newer than every earlier release")
+    published = {e["id"] for r in older for e in r["entries"] if e.get("id")}
+    entries, skipped, hidden = [], [], 0
+    folder = Path(args.entries)
+    for p in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        if p.name.lower() == "readme.md":
+            continue
+        if p.stem in published:
+            skipped.append(p.stem)
+            continue
+        e = parse_entry(p, tax, args.asset_base, args.assets_out)
+        if e is None:
+            hidden += 1
+        else:
+            entries.append(e)
+    release = {"version": args.version, "tag": tag, "published": now(), "entries": entries}
+    releases = [release] + sorted(older, key=lambda r: version_key(r["version"]), reverse=True)
+    meta = {"format": FORMAT, "type": CHANGELOG_TYPE, "stream": args.stream, "issueBase": args.issue_base,
+            "releaseBase": args.release_base,
+            "taxonomy": {k: tax[k] for k in ("types", "categoryGroups", "categories", "tagGroups", "tags")}}
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    dump_json({**meta, "releases": releases[:args.keep]}, out / "changelog.json")
+    dump_json({**meta, "releases": releases}, out / "changelog-all.json")
+    (out / "changelog-notes.md").write_text(render_notes(release, tax, args.issue_base), encoding="utf-8", newline="\n")
+    print(f"changelog: {len(entries)} new entr{'y' if len(entries) == 1 else 'ies'}"
+          f" ({sum(e['major'] for e in entries)} major, {sum(len(e['images']) for e in entries)} images),"
+          f" {hidden} hidden, {len(skipped)} already published; {len(releases)} releases in all")
 
 
 def main():
@@ -427,8 +675,26 @@ def main():
     p.add_argument("--delete", action="append", help="a file the update removes (repeatable)")
     p.add_argument("--exclude", action="append", help="extra glob to leave out (repeatable)")
     p.add_argument("--assets-out", help="copy files here named by SHA-256, ready to upload")
+    p.add_argument("--commit", help="the source commit the build came from (40 hex)")
+    p.add_argument("--changelog", help="this release's changelog.json, listed by hash so the signature covers it")
     p.add_argument("--out", default="manifest.json")
     p.set_defaults(fn=cmd_manifest)
+
+    p = sub.add_parser("changelog", help="build changelog.json and release notes")
+    p.add_argument("--entries", required=True, help="the source checkout's changelog.d folder (may be missing)")
+    p.add_argument("--taxonomy", required=True, help="changelog/taxonomy.json")
+    p.add_argument("--stream", required=True, choices=STREAMS)
+    p.add_argument("--version", required=True, help="YYYYMMDD.N")
+    p.add_argument("--tag", help="default: <stream>-<version>")
+    p.add_argument("--previous", help="changelog-all.json of the stream's last release (leave out for its first)")
+    p.add_argument("--history", help="changelog/history/<stream>.json, merged in on the stream's first release")
+    p.add_argument("--asset-base", required=True, help="URL the release's assets download from, ending in /")
+    p.add_argument("--issue-base", default="https://github.com/kawatapw/osu-Kawata/issues/")
+    p.add_argument("--release-base", default="https://github.com/kawatapw/osu-Kawata/releases/tag/")
+    p.add_argument("--keep", type=int, default=50, help="releases kept in changelog.json")
+    p.add_argument("--assets-out", required=True, help="where entry images are staged, named by SHA-256")
+    p.add_argument("--out-dir", default=".", help="writes changelog.json, changelog-all.json and changelog-notes.md")
+    p.set_defaults(fn=cmd_changelog)
 
     p = sub.add_parser("sign", help="sign keys.json or manifest.json")
     p.add_argument("kind", choices=("keylist", "manifest"))

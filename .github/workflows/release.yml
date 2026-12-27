@@ -154,8 +154,34 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the signing tool's dependency
-        run: python -m pip install --disable-pip-version-check --no-input "cryptography==51.0.0"
+      - name: Install the signing tool's dependencies
+        run: python -m pip install --disable-pip-version-check --no-input "cryptography==51.0.0" "PyYAML==6.0.5"
+
+      - name: Fetch the stream's changelog so far
+        run: |
+          set -euo pipefail
+          mkdir prev
+          if gh release view "$STREAM-latest" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$STREAM-latest" -R "$GITHUB_REPOSITORY" -p changelog-all.json -D prev \
+              || { echo "::error::$STREAM-latest has no changelog-all.json, so this release can't tell which entries are new"; exit 1; }
+            echo "Previous changelog: $(python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["releases"]))' prev/changelog-all.json) releases"
+          else
+            echo "First $STREAM release: starting from changelog/history/$STREAM.json (if any)"
+          fi
+
+      - name: Build the changelog
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -f prev/changelog-all.json ]]; then args+=(--previous prev/changelog-all.json)
+          elif [[ -f "release/changelog/history/$STREAM.json" ]]; then args+=(--history "release/changelog/history/$STREAM.json"); fi
+          python release/tools/kawata_release.py changelog --entries src/changelog.d \
+            --taxonomy release/changelog/taxonomy.json --stream "$STREAM" --version "$VERSION" \
+            --tag "${{ steps.cfg.outputs.tag }}" "${args[@]}" \
+            --asset-base "https://github.com/$GITHUB_REPOSITORY/releases/download/${{ steps.cfg.outputs.tag }}/" \
+            --issue-base "https://github.com/$GITHUB_REPOSITORY/issues/" \
+            --release-base "https://github.com/$GITHUB_REPOSITORY/releases/tag/" \
+            --assets-out upload --out-dir .
 
       - name: Write the manifest
         run: |
@@ -169,6 +195,7 @@ jobs:
             --framework "${{ steps.cfg.outputs.framework }}" --arch "${{ steps.cfg.outputs.arch }}" \
             --min-keylist-serial "$serial" \
             --full-install "${{ steps.cfg.outputs.zip }}" \
+            --commit "${{ steps.src.outputs.commit }}" --changelog changelog.json \
             --assets-out upload --out manifest.json
 
       - name: Sign the manifest
@@ -190,7 +217,8 @@ jobs:
         run: |
           set -euo pipefail
           short=${{ steps.src.outputs.commit }}; short=${short:0:10}
-          cat > notes.md <<EOF
+          { cat changelog-notes.md; echo; echo '---'; echo; } > notes.md
+          cat >> notes.md <<EOF
           **osu!Kawata ${STREAM} ${VERSION}**: .NET 8, ${{ steps.cfg.outputs.arch }}, built from \`osu-stable\` commit \`${short}\`.
 
           **Install by hand:** download \`${{ steps.cfg.outputs.zip }}\` and extract it over your osu!Kawata folder (or into a new one). It holds the game files only: no settings, songs or skins.
@@ -239,6 +267,9 @@ jobs:
           fi
           # Key list first, so a client that already sees the new manifest can also find the keys that signed it.
           gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber keys.json keys.json.sig
+          # The full history, for the website and the next release; changelog.json by name for anything that
+          # doesn't read the manifest. The client takes it from the manifest, by hash.
+          gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber changelog.json changelog-all.json
           gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber manifest.json.sig manifest.json
           gh release edit "$latest" -R "$GITHUB_REPOSITORY" \
             --notes "Always holds the newest $STREAM manifest. Now: [$VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }})."
