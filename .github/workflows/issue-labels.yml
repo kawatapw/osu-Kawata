@@ -1,0 +1,40 @@
+name: Label issues by area
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the labelling script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools/issue_labels.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Apply the form's area labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          mapfile -t want < <(printf '%s' "$BODY" | python3 tools/issue_labels.py | sed '/^$/d')
+          args=()
+          for l in "${want[@]}"; do args+=(--add-label "$l"); done
+          # On an edit, drop area labels the form no longer asks for. Labels added by hand stay
+          # unless they're area labels the answers contradict.
+          while IFS= read -r l; do
+            [[ "$l" == "area: "* ]] || continue
+            keep=false; for w in "${want[@]}"; do [[ "$w" == "$l" ]] && keep=true; done
+            [[ "$ACTION" == edited && $keep == false ]] && args+=(--remove-label "$l")
+          done < <(gh issue view "$NUMBER" -R "$GITHUB_REPOSITORY" --json labels -q '.labels[].name')
+          if (( ${#args[@]} )); then gh issue edit "$NUMBER" -R "$GITHUB_REPOSITORY" "${args[@]}"; fi
+          echo "Labels: ${want[*]:-none}"
