@@ -217,11 +217,25 @@ jobs:
         run: |
           set -euo pipefail
           short=${{ steps.src.outputs.commit }}; short=${short:0:10}
-          { cat changelog-notes.md; echo; echo '---'; echo; } > notes.md
+          zip=${{ steps.cfg.outputs.zip }}
+          # The release lists hundreds of hash-named files, so put the zip at the top as a badge.
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/${{ steps.cfg.outputs.tag }}/$zip"
+          mb=$(( ($(stat -c %s "$zip") + 524288) / 1048576 ))
+          badge=$(python - "$STREAM $VERSION · $mb MB" <<'PY'
+          import sys, urllib.parse
+          # shields.io: "-" and "_" are separators, so they're doubled; everything else is URL-encoded.
+          q = lambda s: urllib.parse.quote(s.replace("-", "--").replace("_", "__"), safe="")
+          print(f"https://img.shields.io/badge/{q('Download')}-{q(sys.argv[1])}-2ea44f?style=for-the-badge&logo=windows&logoColor=white")
+          PY
+          )
+          {
+            echo "[![Download osu!Kawata $STREAM $VERSION ($zip)]($badge)]($url)"; echo
+            cat changelog-notes.md; echo; echo '---'; echo
+          } > notes.md
           cat >> notes.md <<EOF
           **osu!Kawata ${STREAM} ${VERSION}**: .NET 8, ${{ steps.cfg.outputs.arch }}, built from \`osu-stable\` commit \`${short}\`.
 
-          **Install by hand:** download \`${{ steps.cfg.outputs.zip }}\` and extract it over your osu!Kawata folder (or into a new one). It holds the game files only: no settings, songs or skins.
+          **Install by hand:** download [\`${zip}\`](${url}) and extract it over your osu!Kawata folder (or into a new one). It holds the game files only: no settings, songs or skins.
 
           The other files are the signed update manifest, its key list and the individual game files, named by their SHA-256. Clients with the new updater use them; there's no need to download them by hand.
           EOF
