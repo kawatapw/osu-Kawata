@@ -1,0 +1,1948 @@
+{
+  "format": 1,
+  "type": "kawata-changelog-history",
+  "stream": "ce",
+  "note": "CE releases from before the signed updater, rebuilt from git history on 2026-12-27. These releases have no downloads.",
+  "releases": [
+    {
+      "version": "20260308.1",
+      "tag": null,
+      "published": "2026-03-08T17:32:33Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "More ranking screen values are checked before use, which prevents errors",
+          "type": "fix",
+          "category": "interface",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Lazer-style song select thumbnails scale correctly on 4:3 screens",
+          "type": "fix",
+          "category": "song-select",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Scores are submitted with the beatmap hash",
+          "type": "fix",
+          "category": "online",
+          "tags": [
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260205.1",
+      "tag": null,
+      "published": "2026-02-05T13:06:55Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The default custom frame limit is 240 (was 24)",
+          "type": "change",
+          "category": "graphics",
+          "tags": [
+            "default-changed"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260131.1",
+      "tag": null,
+      "published": "2026-01-31T18:19:06Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The ranking screen no longer crashes when pp values are missing",
+          "type": "fix",
+          "category": "interface",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260121.1",
+      "tag": null,
+      "published": "2026-01-21T21:37:49Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Aim Correction's range limit is back to 60 (was 50)",
+          "type": "change",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260108.1",
+      "tag": null,
+      "published": "2026-01-08T20:42:15Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Sprite drawing refactored, with a debug toggle to switch back",
+          "type": "performance",
+          "category": "graphics",
+          "tags": [
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Error reports include IL offsets, which makes crashes easier to trace",
+          "type": "improve",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "nyoemii",
+              "github": "nyoemii"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20260107.1",
+      "tag": null,
+      "published": "2026-01-08T06:14:41Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Cheats allocate far less memory every frame",
+          "type": "performance",
+          "category": "cheats",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Errors are reported in the background",
+          "type": "improve",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20251202.3",
+      "tag": null,
+      "published": "2025-12-02T23:47:26Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Maple aim assist checks its values more carefully",
+          "type": "improve",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250423.4",
+      "tag": null,
+      "published": "2025-04-24T02:46:39Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Maple aim assist",
+          "type": "new",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Errors can be reported to the developers from the game",
+          "type": "new",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The lazer-style beatmap display shows map stats",
+          "type": "improve",
+          "category": "song-select",
+          "tags": [
+            "from-lazer"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Loved maps in the osu!direct filter",
+          "type": "new",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "menu-osu-bright can be skinned",
+          "type": "new",
+          "category": "skinning",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed the cursor confinement",
+          "type": "fix",
+          "category": "input",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "Thanks to ignPurple.",
+          "images": []
+        },
+        {
+          "title": "The ranking screen works when the server sends no pp",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250420.1",
+      "tag": null,
+      "published": "2025-04-21T05:46:01Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Lower input latency: input no longer waits on locks",
+          "type": "performance",
+          "category": "input",
+          "tags": [
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The game can use more memory, which may prevent out-of-memory crashes",
+          "type": "improve",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed a crash on some sliders in osu!taiko",
+          "type": "fix",
+          "category": "rulesets",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed an editor crash on a missing sprite, and an error while seeking",
+          "type": "fix",
+          "category": "editor",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed an error when the input thread and the game changed input at the same time",
+          "type": "fix",
+          "category": "input",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The ranking screen shows the right values",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "A failed download says which file failed",
+          "type": "improve",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Chat lines are the right width",
+          "type": "fix",
+          "category": "chat",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250108.2",
+      "tag": null,
+      "published": "2025-01-08T16:19:22Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "The Cutting Edge release stream can be picked in the options",
+          "type": "new",
+          "category": "updater",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The updater copies the files it needs before it runs, which fixes the common file-not-found error",
+          "type": "fix",
+          "category": "updater",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Beta builds no longer crash when a map loads",
+          "type": "fix",
+          "category": "gameplay",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Antivirus programs flag the game less often",
+          "type": "fix",
+          "category": "platform",
+          "tags": [
+            "windows"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Faster line drawing, and better batching for slider drawing",
+          "type": "performance",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Added missing text for Ignore Beatmap Colours",
+          "type": "fix",
+          "category": "localisation",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250102.6",
+      "tag": null,
+      "published": "2025-01-03T05:24:50Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "A custom frame limit, up to 10,000 fps",
+          "type": "new",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The FPS display shows the input thread and frame time details on hover, and the version tooltip shows the build",
+          "type": "improve",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            },
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The input FPS display moves out of the way of chat and the editor",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fewer out-of-memory errors",
+          "type": "fix",
+          "category": "stability",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20250101.3",
+      "tag": null,
+      "published": "2025-01-02T04:47:42Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Input is read on its own thread",
+          "type": "new",
+          "category": "input",
+          "tags": [
+            "experimental"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Ignoring beatmap combo colours is its own option, separate from Ignore Beatmap Skins",
+          "type": "change",
+          "category": "skinning",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Repairing the install downloads from the Stable stream",
+          "type": "change",
+          "category": "updater",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The snow visualiser no longer crashes when nothing is playing",
+          "type": "fix",
+          "category": "graphics",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed a crash in the osu!mania layout",
+          "type": "fix",
+          "category": "rulesets",
+          "tags": [
+            "crash"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240721.1",
+      "tag": null,
+      "published": "2024-07-21T19:32:08Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Aim correction's range is limited to 50, following Kawata's rules, and the automatic CS changer is hidden",
+          "type": "change",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated",
+            "default-changed"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Cheat settings outside their limits reset to the default when the config loads",
+          "type": "fix",
+          "category": "cheats",
+          "tags": [
+            "config-reset"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Aim correction's tap on correct is only reported when the Relax hack is on",
+          "type": "fix",
+          "category": "scoring",
+          "tags": [
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240624.1",
+      "tag": null,
+      "published": "2024-06-25T03:20:39Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Timewarp can't slow the game below 100% rate or a 0.666× multiplier",
+          "type": "change",
+          "category": "cheats.timewarp",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Not everyone shows as a BAT any more",
+          "type": "fix",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "OsuBuddy aim assist fixes",
+          "type": "fix",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Akatsuki's old address can't be joined from the server menu",
+          "type": "change",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240216.4",
+      "tag": null,
+      "published": "2024-02-18T03:14:26Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Aim correction no longer locks the cursor when you fail",
+          "type": "fix",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240216.3",
+      "tag": null,
+      "published": "2024-02-17T05:18:38Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Optional lazer-style beatmap display in song select",
+          "type": "new",
+          "category": "song-select",
+          "tags": [
+            "opt-in",
+            "from-lazer"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Servers that restrict this client can't be joined from the server menu",
+          "type": "new",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The low HP glow works without Relax",
+          "type": "fix",
+          "category": "gameplay",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed an error from the Target Practice mod's missing text",
+          "type": "fix",
+          "category": "mods",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240215.2",
+      "tag": null,
+      "published": "2024-02-16T03:22:34Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Options to override the slider style and to colour sliders with combo colours",
+          "type": "new",
+          "category": "skinning",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Skins are less likely to fail to load from running out of memory",
+          "type": "fix",
+          "category": "skinning",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240214.2",
+      "tag": null,
+      "published": "2024-02-15T05:45:52Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Kawata's development server is in the server menu",
+          "type": "new",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The ranking screen was updated and fixed",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240206.2",
+      "tag": null,
+      "published": "2024-02-06T18:33:04Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Every cheat follows the server's cheat permission",
+          "type": "change",
+          "category": "cheats",
+          "tags": [
+            "server-gated"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "AR changer presets",
+          "type": "new",
+          "category": "cheats.changers",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "In-game changelog",
+          "type": "new",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Server features update when you connect and disconnect",
+          "type": "fix",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The replay interface is drawn again",
+          "type": "fix",
+          "category": "replays",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Chewy/_pythr"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240131.2",
+      "tag": null,
+      "published": "2024-01-31T16:14:28Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Tap on correct presses the other key when you're already holding one",
+          "type": "improve",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The cursor is no longer stuck on a note after pausing or failing during a correction",
+          "type": "fix",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The changelog works again, and the build name no longer says Aeris",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240129.2",
+      "tag": null,
+      "published": "2024-01-29T15:21:04Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "Extended Timewarp option, and more descriptions in the cheat options",
+          "type": "new",
+          "category": "cheats.timewarp",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Scores report OsuBuddy aim assist, and the hidden and flashlight removers only when their mod is on",
+          "type": "change",
+          "category": "scoring",
+          "tags": [
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240126.2",
+      "tag": null,
+      "published": "2024-01-26T15:34:35Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "OsuBuddy aim assist, with options",
+          "type": "new",
+          "category": "cheats.aim-assist",
+          "tags": [
+            "server-gated",
+            "experimental"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Chewy/_pythr"
+            },
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The server can turn client features on and off",
+          "type": "new",
+          "category": "online",
+          "tags": [
+            "server-update"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Messages are marked as read, also when you switch tabs",
+          "type": "new",
+          "category": "chat",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The AR changer takes mods into account",
+          "type": "fix",
+          "category": "cheats.changers",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Chewy/_pythr"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20240116.6",
+      "tag": null,
+      "published": "2024-01-17T06:53:25Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "osu!Aeris becomes osu!Kawata: Kawata is the default server, and help, profile, wiki and update links go to kawata.pw",
+          "type": "change",
+          "category": "online",
+          "tags": [],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Kawata's first cheats: Timewarp, AR Changer, Enlighten and Unmod",
+          "type": "new",
+          "category": "cheats",
+          "tags": [
+            "server-gated"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Skooter aim correction, with tap on correct, a relative range option and a correction counter",
+          "type": "new",
+          "category": "cheats.aim-correction",
+          "tags": [
+            "server-gated"
+          ],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Skooter Relax, which can fail and can save its scores automatically",
+          "type": "new",
+          "category": "cheats.relax",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            },
+            {
+              "name": "Chewy/_pythr"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The CS changer is a dropdown with an automatic mode that follows Kawata's rules",
+          "type": "change",
+          "category": "cheats.changers",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The flashlight remover works in every game mode",
+          "type": "improve",
+          "category": "cheats.removers",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Chewy/_pythr"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Relax works on spinners and no longer spams slider presses",
+          "type": "fix",
+          "category": "cheats.relax",
+          "tags": [
+            "server-gated"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Chewy/_pythr"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Cheat options are grouped into dropdowns and reordered",
+          "type": "change",
+          "category": "options",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Scores report which cheat settings were used",
+          "type": "new",
+          "category": "scoring",
+          "tags": [
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Features from osu!fx: beatmap backgrounds, parallax in gameplay and a triangle colour style",
+          "type": "new",
+          "category": "graphics",
+          "tags": [
+            "port"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Smooth cursor trail rendering",
+          "type": "new",
+          "category": "graphics",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Sliders are no longer held to stable's slider velocity limits",
+          "type": "change",
+          "category": "gameplay",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The boss key can be turned off",
+          "type": "new",
+          "category": "options",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The replay overlay can hide itself",
+          "type": "new",
+          "category": "replays",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The server menu has an exit button and no longer lags while loading",
+          "type": "new",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            },
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "osu!direct uses osu.direct by default, and its links work again",
+          "type": "change",
+          "category": "online",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Scores submit on Kawata",
+          "type": "fix",
+          "category": "online",
+          "tags": [
+            "score-submission"
+          ],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Fixed a BASS audio error in public builds",
+          "type": "fix",
+          "category": "audio",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Combo break sounds play without Relax",
+          "type": "fix",
+          "category": "audio",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "The ranking panel's texture loads again",
+          "type": "fix",
+          "category": "interface",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Skins older than version 7 keep the original user info layout",
+          "type": "fix",
+          "category": "skinning",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Translations no longer break after an update",
+          "type": "fix",
+          "category": "localisation",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "TheFantasticLoki",
+              "github": "TheFantasticLoki"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    },
+    {
+      "version": "20210503.1",
+      "tag": null,
+      "published": "2021-05-03T09:14:07Z",
+      "backfilled": true,
+      "entries": [
+        {
+          "title": "A server menu to choose which private server to play on",
+          "type": "new",
+          "category": "online",
+          "tags": [],
+          "major": true,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "The first osu!Aeris release, built on the 2016 osu! client.",
+          "images": []
+        },
+        {
+          "title": "Beatmaps import in the background",
+          "type": "new",
+          "category": "beatmaps",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Song select lines up with skins older than version 7",
+          "type": "fix",
+          "category": "song-select",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        },
+        {
+          "title": "Added missing interface text",
+          "type": "fix",
+          "category": "localisation",
+          "tags": [],
+          "major": false,
+          "issues": [],
+          "links": [],
+          "authors": [
+            {
+              "name": "Panige",
+              "github": "PANIGE"
+            }
+          ],
+          "message": "",
+          "images": []
+        }
+      ]
+    }
+  ]
+}
