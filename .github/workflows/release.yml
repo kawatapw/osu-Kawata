@@ -1,0 +1,256 @@
+# Builds a client release from the private osu-stable source, signs it and publishes it here.
+#
+# Started by hand only: Actions tab > Release > Run workflow, or
+#   gh workflow run release.yml -R kawatapw/osu-Kawata -f stream=dev -f version=20261227.1
+# The job waits for approval of the protected `release` environment, which holds all three secrets:
+#   SOURCE_DEPLOY_KEY      read-only deploy key for kawatapw/osu-stable
+#   KAWATA_RELEASE_KEY     the CI release key (PEM), listed in keys/keys.json
+#   KAWATA_KEY_PASSPHRASE  its passphrase
+# Formats and the client's checks: tools/FORMAT.md.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      stream:
+        description: Release stream (only dev builds here so far; the net48 streams need a Windows job)
+        type: choice
+        options: [dev]
+        default: dev
+      version:
+        description: Version as YYYYMMDD.N (the build date, then that day's build number, starting at 1)
+        type: string
+        required: true
+      ref:
+        description: Branch, tag or commit of osu-stable to build (empty means the stream's branch)
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.stream }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: ${{ inputs.stream }} ${{ inputs.version }}
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 60
+    permissions:
+      contents: write   # create releases and upload assets in this repository
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STREAM: ${{ inputs.stream }}
+      VERSION: ${{ inputs.version }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Check inputs
+        id: cfg
+        env:
+          SOURCE_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^([0-9]{4})([0-9]{2})([0-9]{2})\.([1-9][0-9]*)$ ]]; then
+            echo "::error::version must look like YYYYMMDD.N, for example 20261227.1"; exit 1
+          fi
+          year=${BASH_REMATCH[1]} month=${BASH_REMATCH[2]} day=${BASH_REMATCH[3]} rev=${BASH_REMATCH[4]}
+          date -d "$year-$month-$day" >/dev/null 2>&1 || { echo "::error::$year-$month-$day is not a real date"; exit 1; }
+
+          # One row per stream. CE, Beta and Stable (net48, x86) are added with their Windows build job.
+          case "$STREAM" in
+            dev) branch=implement-x64 configuration=CuttingEdge framework=net8.0 arch=x64 prerelease=true ;;
+            *) echo "::error::stream $STREAM is not set up in this workflow yet"; exit 1 ;;
+          esac
+
+          tag="$STREAM-$VERSION"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::release $tag already exists. Use the next build number."; exit 1
+          fi
+          if [[ -z "$SOURCE_REF" ]]; then SOURCE_REF=$branch; fi
+
+          {
+            echo "year=$year"; echo "month=$month"; echo "day=$day"; echo "rev=$rev"
+            echo "tag=$tag"; echo "ref=$SOURCE_REF"; echo "configuration=$configuration"
+            echo "framework=$framework"; echo "arch=$arch"; echo "prerelease=$prerelease"
+            echo "zip=osu-Kawata-$STREAM-$VERSION.zip"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the release tooling (this repository)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: release
+          persist-credentials: false
+
+      - name: Check out the client source (osu-stable)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kawatapw/osu-stable
+          ref: ${{ steps.cfg.outputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          path: src
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record the source commit
+        id: src
+        run: |
+          set -euo pipefail
+          commit=$(git -C src rev-parse HEAD)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Building osu-stable $commit (${{ steps.cfg.outputs.ref }})"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.417
+
+      - name: Build
+        working-directory: src
+        run: |
+          set -euo pipefail
+          # Same SDK as local builds. SDK 10 drops EnableUnsafeBinaryFormatterSerialization from the runtimeconfig.
+          printf '{"sdk":{"version":"8.0.417","rollForward":"disable"}}' > global.json
+          # The version comes from the inputs, not the runner's clock (DateVersioning.targets reads these).
+          # SatelliteResourceLanguages=en: leave out the runtime's translated error messages (13 folders, ~220 files).
+          dotnet publish "osu!win/osu!win.csproj" \
+            -c "${{ steps.cfg.outputs.configuration }}" -p:Platform=${{ steps.cfg.outputs.arch }} \
+            -r win-${{ steps.cfg.outputs.arch }} --self-contained true \
+            -p:ErrorOnDuplicatePublishOutputFiles=false \
+            -p:SatelliteResourceLanguages=en \
+            -p:Year=${{ steps.cfg.outputs.year }} -p:Month=${{ steps.cfg.outputs.month }} \
+            -p:Day=${{ steps.cfg.outputs.day }} -p:CodeRevision=${{ steps.cfg.outputs.rev }} \
+            -o "$GITHUB_WORKSPACE/out" -v minimal -clp:ErrorsOnly
+
+      - name: Assemble the install folder
+        run: |
+          set -euo pipefail
+          # Native DLLs (bass, ffmpeg, ANGLE, ...) are tracked in osu!win/ and copied only on build, not on publish.
+          find "src/osu!win" -maxdepth 1 -name '*.dll' -exec cp -f {} out/ \;
+          # The loose source assets are already embedded in osu!.Resources.dll.
+          rm -rf out/Resources
+          for f in "osu!.exe" "osu!.Game.dll" "osu!common.dll" bass.dll avcodec-51.dll libEGL.dll; do
+            [[ -f "out/$f" ]] || { echo "::error::out/$f is missing"; exit 1; }
+          done
+          info=$(grep -h 'AssemblyInformationalVersion' "src/osu!/obj/${{ steps.cfg.outputs.arch }}/${{ steps.cfg.outputs.configuration }}/"*/AssemblyInfo.cs "src/osu!/obj/${{ steps.cfg.outputs.arch }}/${{ steps.cfg.outputs.configuration }}/"*/*/AssemblyInfo.cs 2>/dev/null | head -1 || true)
+          echo "Game assembly: $info"
+          [[ "$info" == *"\"$VERSION"* ]] || { echo "::error::the game was not built as $VERSION ($info)"; exit 1; }
+          echo "$(find out -type f | wc -l) files, $(du -sh out | cut -f1)"
+
+      - name: Full-install zip
+        run: |
+          set -euo pipefail
+          (cd out && zip -q -r -9 -X "$GITHUB_WORKSPACE/${{ steps.cfg.outputs.zip }}" .)
+          ls -l "${{ steps.cfg.outputs.zip }}"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the signing tool's dependency
+        run: python -m pip install --disable-pip-version-check --no-input "cryptography==51.0.0"
+
+      - name: Write the manifest
+        run: |
+          set -euo pipefail
+          for f in keys.json keys.json.sig root.pub; do
+            [[ -s "release/keys/$f" ]] || { echo "::error::keys/$f is missing from this repository"; exit 1; }
+          done
+          serial=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["serial"])' release/keys/keys.json)
+          python release/tools/kawata_release.py manifest --dir out \
+            --stream "$STREAM" --version "$VERSION" --tag "${{ steps.cfg.outputs.tag }}" \
+            --framework "${{ steps.cfg.outputs.framework }}" --arch "${{ steps.cfg.outputs.arch }}" \
+            --min-keylist-serial "$serial" \
+            --full-install "${{ steps.cfg.outputs.zip }}" \
+            --assets-out upload --out manifest.json
+
+      - name: Sign the manifest
+        env:
+          KAWATA_RELEASE_KEY: ${{ secrets.KAWATA_RELEASE_KEY }}
+          KAWATA_KEY_PASSPHRASE: ${{ secrets.KAWATA_KEY_PASSPHRASE }}
+        run: python release/tools/kawata_release.py sign manifest manifest.json --key-env KAWATA_RELEASE_KEY
+
+      - name: Verify as the client will
+        run: |
+          set -euo pipefail
+          cp release/keys/keys.json release/keys/keys.json.sig .
+          python release/tools/kawata_release.py verify --root-pub release/keys/root.pub \
+            --keylist keys.json --manifest manifest.json \
+            --stream "$STREAM" --framework "${{ steps.cfg.outputs.framework }}" --arch "${{ steps.cfg.outputs.arch }}" \
+            --assets upload
+
+      - name: Write the release notes
+        run: |
+          set -euo pipefail
+          short=${{ steps.src.outputs.commit }}; short=${short:0:10}
+          cat > notes.md <<EOF
+          **osu!Kawata ${STREAM} ${VERSION}**: .NET 8, ${{ steps.cfg.outputs.arch }}, built from \`osu-stable\` commit \`${short}\`.
+
+          **Install by hand:** download \`${{ steps.cfg.outputs.zip }}\` and extract it over your osu!Kawata folder (or into a new one). It holds the game files only: no settings, songs or skins.
+
+          The other files are the signed update manifest, its key list and the individual game files, named by their SHA-256. Clients with the new updater use them; there's no need to download them by hand.
+          EOF
+
+      - name: Upload to a draft release
+        run: |
+          set -euo pipefail
+          tag=${{ steps.cfg.outputs.tag }}
+          pre=(); [[ "${{ steps.cfg.outputs.prerelease }}" == true ]] && pre=(--prerelease --latest=false)
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "osu!Kawata $STREAM $VERSION" --notes-file notes.md "${pre[@]}"
+          upload() {
+            for attempt in 1 2 3; do
+              gh release upload "$1" -R "$GITHUB_REPOSITORY" --clobber "${@:2}" && return 0
+              echo "upload failed (attempt $attempt), retrying"; sleep $((attempt * 10))
+            done
+            return 1
+          }
+          mapfile -t assets < <(find upload -type f | sort)
+          for ((i = 0; i < ${#assets[@]}; i += 50)); do upload "$tag" "${assets[@]:i:50}"; done
+          upload "$tag" manifest.json manifest.json.sig keys.json keys.json.sig
+
+      - name: Check the draft by downloading it back
+        run: |
+          set -euo pipefail
+          mkdir check
+          gh release download "${{ steps.cfg.outputs.tag }}" -R "$GITHUB_REPOSITORY" -D check
+          python release/tools/kawata_release.py verify --root-pub release/keys/root.pub \
+            --keylist check/keys.json --manifest check/manifest.json \
+            --stream "$STREAM" --framework "${{ steps.cfg.outputs.framework }}" --arch "${{ steps.cfg.outputs.arch }}" \
+            --assets check
+
+      - name: Publish the release
+        run: gh release edit "${{ steps.cfg.outputs.tag }}" -R "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Point ${{ inputs.stream }}-latest at this release
+        run: |
+          set -euo pipefail
+          latest="$STREAM-latest"
+          if ! gh release view "$latest" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$latest" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "osu!Kawata $STREAM (latest)" --notes "Always holds the newest $STREAM manifest. Files are downloaded from the release it names."
+          fi
+          # Key list first, so a client that already sees the new manifest can also find the keys that signed it.
+          gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber keys.json keys.json.sig
+          gh release upload "$latest" -R "$GITHUB_REPOSITORY" --clobber manifest.json.sig manifest.json
+          gh release edit "$latest" -R "$GITHUB_REPOSITORY" \
+            --notes "Always holds the newest $STREAM manifest. Now: [$VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }})."
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### osu!Kawata $STREAM $VERSION"
+            echo "- Source: \`osu-stable\` \`${{ steps.src.outputs.commit }}\` (${{ steps.cfg.outputs.ref }})"
+            if [[ -f manifest.json ]]; then
+              python -c 'import json; fs=json.load(open("manifest.json"))["files"]; print("- %d files, %.1f MB" % (len(fs), sum(f["size"] for f in fs) / 1e6))'
+            fi
+            echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }}"
+          } >> "$GITHUB_STEP_SUMMARY"

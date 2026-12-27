@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "issued": "2026-12-27T03:53:29Z",
+  "keys": [
+    {
+      "added": "2026-12-27T03:33:19Z",
+      "id": "ed59e72181fd5182",
+      "label": "TheFantasticLoki",
+      "publicKey": "7mm2nH57cGN9CyY+9WK02di/TceC4Sm1LYxKt9WhG1w=",
+      "role": "release",
+      "streams": [
+        "dev",
+        "ce",
+        "beta",
+        "stable"
+      ]
+    },
+    {
+      "added": "2026-12-27T03:53:29Z",
+      "id": "46a96459dec7af16",
+      "label": "GitHub Actions",
+      "publicKey": "kS0Ng5V7oFxnTRmhBISVCjLrw3cYY+6rRCRxjJKbAT4=",
+      "role": "release",
+      "streams": [
+        "dev",
+        "ce",
+        "beta",
+        "stable"
+      ]
+    }
+  ],
+  "revoked": [],
+  "rootKeyId": "6e7cc896a7953ee7",
+  "serial": 3,
+  "type": "kawata-keylist"
+}

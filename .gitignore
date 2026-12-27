@@ -1,0 +1,11 @@
+# Private keys never belong here: only *.pub, keys.json and .sig files are public.
+*.key
+*.pem
+
+# Local release work
+upload/
+out/
+manifest.json
+manifest.json.sig
+*.zip
+__pycache__/

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# Signatures cover the exact bytes of these files: git must never convert their line endings.
+# (Later lines win, so these come after the default above.)
+keys/** -text
+*.sig -text
+*.json -text
