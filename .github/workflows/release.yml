@@ -2,6 +2,12 @@
 #
 # Started by hand only: Actions tab > Release > Run workflow, or
 #   gh workflow run release.yml -R kawatapw/osu-Kawata -f stream=dev -f version=20261227.1
+# dry_run=true builds, packages and checks the stream but publishes nothing; the zip is kept as a
+# workflow artifact for 7 days. Use it to check that a branch still builds here.
+#
+# Dev (.NET 8, x64) builds on Linux with dotnet publish. CE, Beta and Stable (.NET Framework 4.8, x86)
+# build on Windows with Visual Studio's MSBuild; every step runs in bash (Git Bash on Windows).
+# The branch must have DateVersioning.targets: the build is stamped with -p:KawataVersion=<version>.
 # The job waits for approval of the protected `release` environment, which holds all three secrets:
 #   SOURCE_DEPLOY_KEY      read-only deploy key for kawatapw/osu-stable
 #   KAWATA_RELEASE_KEY     the CI release key (PEM), listed in keys/keys.json
@@ -14,9 +20,9 @@ on:
   workflow_dispatch:
     inputs:
       stream:
-        description: Release stream (only dev builds here so far; the net48 streams need a Windows job)
+        description: Release stream
         type: choice
-        options: [dev]
+        options: [dev, ce, beta, stable]
         default: dev
       version:
         description: Version as YYYYMMDD.N (the build date, then that day's build number, starting at 1)
@@ -27,6 +33,10 @@ on:
         type: string
         required: false
         default: ""
+      dry_run:
+        description: Build and check only; don't sign or publish
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,7 +48,7 @@ concurrency:
 jobs:
   release:
     name: ${{ inputs.stream }} ${{ inputs.version }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.stream == 'dev' && 'ubuntu-24.04' || 'windows-2022' }}
     environment: release
     timeout-minutes: 60
     permissions:
@@ -49,6 +59,11 @@ jobs:
       VERSION: ${{ inputs.version }}
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_NOLOGO: "1"
+      DRY_RUN: ${{ inputs.dry_run }}
+      PYTHONUTF8: "1"   # Windows: read and write text as UTF-8, not the ANSI code page
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Check inputs
@@ -63,22 +78,29 @@ jobs:
           year=${BASH_REMATCH[1]} month=${BASH_REMATCH[2]} day=${BASH_REMATCH[3]} rev=${BASH_REMATCH[4]}
           date -d "$year-$month-$day" >/dev/null 2>&1 || { echo "::error::$year-$month-$day is not a real date"; exit 1; }
 
-          # One row per stream. CE, Beta and Stable (net48, x86) are added with their Windows build job.
+          # One row per stream: source branch, build configuration, framework and architecture. For the net48
+          # streams, platform is the solution platform that maps osu!win and its libraries to that configuration
+          # (on Beta and Stable, "Any CPU" skips osu!win).
+          platform=""
           case "$STREAM" in
-            dev) branch=implement-x64 configuration=CuttingEdge framework=net8.0 arch=x64 prerelease=true ;;
-            *) echo "::error::stream $STREAM is not set up in this workflow yet"; exit 1 ;;
+            dev)    branch=implement-x64 configuration=CuttingEdge framework=net8.0 arch=x64 prerelease=true ;;
+            ce)     branch=Kawata-CE     configuration=CuttingEdge framework=net48  arch=x86 prerelease=true  platform="Any CPU" ;;
+            beta)   branch=Kawata-Beta   configuration=Beta        framework=net48  arch=x86 prerelease=true  platform=Windows ;;
+            stable) branch=Kawata-Stable configuration=Release     framework=net48  arch=x86 prerelease=false platform=Windows ;;
+            *) echo "::error::unknown stream $STREAM"; exit 1 ;;
           esac
 
           tag="$STREAM-$VERSION"
           if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::release $tag already exists. Use the next build number."; exit 1
+            if [[ "$DRY_RUN" == true ]]; then echo "::warning::release $tag already exists (dry run: continuing)"
+            else echo "::error::release $tag already exists. Use the next build number."; exit 1; fi
           fi
           if [[ -z "$SOURCE_REF" ]]; then SOURCE_REF=$branch; fi
 
           {
             echo "year=$year"; echo "month=$month"; echo "day=$day"; echo "rev=$rev"
             echo "tag=$tag"; echo "ref=$SOURCE_REF"; echo "configuration=$configuration"
-            echo "framework=$framework"; echo "arch=$arch"; echo "prerelease=$prerelease"
+            echo "framework=$framework"; echo "arch=$arch"; echo "prerelease=$prerelease"; echo "platform=$platform"
             echo "zip=osu-Kawata-$STREAM-$VERSION.zip"
           } >> "$GITHUB_OUTPUT"
 
@@ -107,11 +129,17 @@ jobs:
           echo "Building osu-stable $commit (${{ steps.cfg.outputs.ref }})"
 
       - name: Set up .NET
+        if: steps.cfg.outputs.framework == 'net8.0'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 8.0.417
 
-      - name: Build
+      - name: Set up MSBuild
+        if: steps.cfg.outputs.framework == 'net48'
+        uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
+
+      - name: Build (.NET 8)
+        if: steps.cfg.outputs.framework == 'net8.0'
         working-directory: src
         run: |
           set -euo pipefail
@@ -124,29 +152,79 @@ jobs:
             -r win-${{ steps.cfg.outputs.arch }} --self-contained true \
             -p:ErrorOnDuplicatePublishOutputFiles=false \
             -p:SatelliteResourceLanguages=en \
-            -p:Year=${{ steps.cfg.outputs.year }} -p:Month=${{ steps.cfg.outputs.month }} \
-            -p:Day=${{ steps.cfg.outputs.day }} -p:CodeRevision=${{ steps.cfg.outputs.rev }} \
+            # KawataVersion for DateVersioning.targets as of 2026-12-27; Year/Month/Day/CodeRevision for older refs.
+            -p:KawataVersion="$VERSION" \
+            -p:Year=${{ steps.cfg.outputs.year }} -p:Month=${{ steps.cfg.outputs.month }} -p:Day=${{ steps.cfg.outputs.day }} -p:CodeRevision=${{ steps.cfg.outputs.rev }} \
             -o "$GITHUB_WORKSPACE/out" -v minimal -clp:ErrorsOnly
 
+      - name: Build (.NET Framework 4.8)
+        if: steps.cfg.outputs.framework == 'net48'
+        working-directory: src
+        run: |
+          set -euo pipefail
+          # Only the game: a solution filter keeps the solution's configuration mapping (osu!win x86, the libraries
+          # Any CPU) but leaves out the test and tool projects, which need MSTest or aren't shipped.
+          cat > "osu!game.slnf" <<'EOF'
+          {"solution": {"path": "osu!.sln", "projects": ["osu!win\\osu!win.csproj", "osu!common\\osu!common.csproj",
+            "osu!gameplay\\osu!gameplay.csproj", "osu!ui\\osu!ui.csproj", "ouenresources\\osudata.csproj"]}}
+          EOF
+          props=(-p:Configuration=${{ steps.cfg.outputs.configuration }} "-p:Platform=${{ steps.cfg.outputs.platform }}")
+          # Packages come from packages.config. Obfuscation is off on every stream (vault task ewasvq9), so
+          # Eazfuscator is told to skip even where the package is still referenced.
+          MSYS_NO_PATHCONV=1 msbuild "osu!game.slnf" -t:Restore -p:RestorePackagesConfig=true "${props[@]}" -v:minimal -nologo
+          MSYS_NO_PATHCONV=1 msbuild "osu!game.slnf" -m "${props[@]}" \
+            -p:KawataVersion="$VERSION" -p:Year=${{ steps.cfg.outputs.year }} -p:Month=${{ steps.cfg.outputs.month }} -p:Day=${{ steps.cfg.outputs.day }} -p:CodeRevision=${{ steps.cfg.outputs.rev }} \
+            -p:EazfuscatorSkipExecution=true \
+            -v:minimal -nologo -clp:ErrorsOnly
+          bin="osu!win/bin/x86/${{ steps.cfg.outputs.configuration }}"
+          [[ -f "$bin/osu!.exe" ]] || { echo "::error::$bin/osu!.exe was not built"; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -r "$bin"/. "$GITHUB_WORKSPACE/out/"
+          # XML API docs and Visual Studio host files aren't part of the game.
+          find "$GITHUB_WORKSPACE/out" -maxdepth 1 \( -name '*.xml' -o -name '*.vshost.*' \) -delete
+
       - name: Assemble the install folder
+        if: steps.cfg.outputs.framework == 'net8.0'
         run: |
           set -euo pipefail
           # Native DLLs (bass, ffmpeg, ANGLE, ...) are tracked in osu!win/ and copied only on build, not on publish.
           find "src/osu!win" -maxdepth 1 -name '*.dll' -exec cp -f {} out/ \;
           # The loose source assets are already embedded in osu!.Resources.dll.
           rm -rf out/Resources
-          for f in "osu!.exe" "osu!.Game.dll" "osu!common.dll" bass.dll avcodec-51.dll libEGL.dll; do
+
+      - name: Check the install folder
+        run: |
+          set -euo pipefail
+          if [[ "${{ steps.cfg.outputs.framework }}" == net48 ]]; then
+            game="osu!.exe"; required=("osu!.exe" "osu!.exe.config" "osu!common.dll" "osu!gameplay.dll" "osu!ui.dll" BouncyCastle.Cryptography.dll bass.dll avcodec-51.dll libEGL.dll)
+          else
+            game="osu!.Game.dll"; required=("osu!.exe" "osu!.Game.dll" "osu!common.dll" BouncyCastle.Cryptography.dll bass.dll avcodec-51.dll libEGL.dll)
+          fi
+          for f in "${required[@]}"; do
             [[ -f "out/$f" ]] || { echo "::error::out/$f is missing"; exit 1; }
           done
-          info=$(grep -h 'AssemblyInformationalVersion' "src/osu!/obj/${{ steps.cfg.outputs.arch }}/${{ steps.cfg.outputs.configuration }}/"*/AssemblyInfo.cs "src/osu!/obj/${{ steps.cfg.outputs.arch }}/${{ steps.cfg.outputs.configuration }}/"*/*/AssemblyInfo.cs 2>/dev/null | head -1 || true)
-          echo "Game assembly: $info"
-          [[ "$info" == *"\"$VERSION"* ]] || { echo "::error::the game was not built as $VERSION ($info)"; exit 1; }
+          # The version the game reads at runtime (General_Version.cs), from its assembly metadata.
+          python release/tools/check_build_version.py "out/$game" "$VERSION"
           echo "$(find out -type f | wc -l) files, $(du -sh out | cut -f1)"
 
       - name: Full-install zip
         run: |
           set -euo pipefail
-          (cd out && zip -q -r -9 -X "$GITHUB_WORKSPACE/${{ steps.cfg.outputs.zip }}" .)
+          # Python rather than zip(1): the Windows runner has no zip. Sorted, with fixed timestamps.
+          python - out "${{ steps.cfg.outputs.zip }}" <<'PY'
+          import os, sys, zipfile
+          src, dest = sys.argv[1:]
+          files = sorted(os.path.relpath(os.path.join(d, f), src).replace(os.sep, "/")
+                         for d, _, fs in os.walk(src) for f in fs)
+          with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+              for rel in files:
+                  info = zipfile.ZipInfo(rel, (1980, 1, 1, 0, 0, 0))
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  info.external_attr = 0o644 << 16
+                  with open(os.path.join(src, rel), "rb") as f:
+                      z.writestr(info, f.read(), compresslevel=9)
+          print(f"{len(files)} files")
+          PY
           ls -l "${{ steps.cfg.outputs.zip }}"
 
       - name: Set up Python
@@ -198,13 +276,26 @@ jobs:
             --commit "${{ steps.src.outputs.commit }}" --changelog changelog.json \
             --assets-out upload --out manifest.json
 
+      - name: Keep the build (dry run)
+        if: inputs.dry_run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.cfg.outputs.tag }}-dry-run
+          path: |
+            ${{ steps.cfg.outputs.zip }}
+            manifest.json
+            changelog-notes.md
+          retention-days: 7
+
       - name: Sign the manifest
+        if: ${{ !inputs.dry_run }}
         env:
           KAWATA_RELEASE_KEY: ${{ secrets.KAWATA_RELEASE_KEY }}
           KAWATA_KEY_PASSPHRASE: ${{ secrets.KAWATA_KEY_PASSPHRASE }}
         run: python release/tools/kawata_release.py sign manifest manifest.json --key-env KAWATA_RELEASE_KEY
 
       - name: Verify as the client will
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           cp release/keys/keys.json release/keys/keys.json.sig .
@@ -214,9 +305,11 @@ jobs:
             --assets upload
 
       - name: Write the release notes
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           short=${{ steps.src.outputs.commit }}; short=${short:0:10}
+          if [[ "${{ steps.cfg.outputs.framework }}" == net48 ]]; then runtime=".NET Framework 4.8"; else runtime=".NET 8"; fi
           zip=${{ steps.cfg.outputs.zip }}
           # The release lists hundreds of hash-named files, so put the zip at the top as a badge.
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/${{ steps.cfg.outputs.tag }}/$zip"
@@ -233,7 +326,7 @@ jobs:
             cat changelog-notes.md; echo; echo '---'; echo
           } > notes.md
           cat >> notes.md <<EOF
-          **osu!Kawata ${STREAM} ${VERSION}**: .NET 8, ${{ steps.cfg.outputs.arch }}, built from \`osu-stable\` commit \`${short}\`.
+          **osu!Kawata ${STREAM} ${VERSION}**: ${runtime}, ${{ steps.cfg.outputs.arch }}, built from \`osu-stable\` commit \`${short}\`.
 
           **Install by hand:** download [\`${zip}\`](${url}) and extract it over your osu!Kawata folder (or into a new one). It holds the game files only: no settings, songs or skins.
 
@@ -241,6 +334,7 @@ jobs:
           EOF
 
       - name: Upload to a draft release
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           tag=${{ steps.cfg.outputs.tag }}
@@ -259,6 +353,7 @@ jobs:
           upload "$tag" manifest.json manifest.json.sig keys.json keys.json.sig
 
       - name: Check the draft by downloading it back
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           mkdir check
@@ -269,9 +364,11 @@ jobs:
             --assets check
 
       - name: Publish the release
+        if: ${{ !inputs.dry_run }}
         run: gh release edit "${{ steps.cfg.outputs.tag }}" -R "$GITHUB_REPOSITORY" --draft=false
 
       - name: Point ${{ inputs.stream }}-latest at this release
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           latest="$STREAM-latest"
@@ -297,5 +394,9 @@ jobs:
             if [[ -f manifest.json ]]; then
               python -c 'import json; fs=json.load(open("manifest.json"))["files"]; print("- %d files, %.1f MB" % (len(fs), sum(f["size"] for f in fs) / 1e6))'
             fi
-            echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }}"
+            if [[ "$DRY_RUN" == true ]]; then
+              echo "- Dry run: nothing signed or published; the zip is in this run's artifacts for 7 days"
+            else
+              echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/${{ steps.cfg.outputs.tag }}"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

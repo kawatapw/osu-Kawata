@@ -76,3 +76,7 @@ It writes `changelog.json`, `changelog-all.json` and `changelog-notes.md` (the G
 2. Re-sign `keys.json` with the root key, and publish it with the next release (and on every `-latest` release).
 
 Clients reject anything signed by the revoked key once they've seen the new key list, and they never go back to an older key list (they remember its `serial`).
+
+## Checking a build's version
+
+`check_build_version.py <assembly> <YYYYMMDD.N>` reads the version that `DateVersioning.targets` (in `osu-stable`) stamps into the game: `osu!.Game.dll` on Dev, `osu!.exe` on the .NET Framework streams. It fails unless the build is that version and marked as a release build. The release workflow runs it before anything is signed. A local build (no `-p:KawataVersion=…`) has revision 0 and isn't a release build, and the client's updater leaves those alone.
