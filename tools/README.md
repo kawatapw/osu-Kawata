@@ -2,7 +2,7 @@
 
 `kawata_release.py` creates keys, maintains the key list, builds release manifests, signs them, and verifies everything exactly as the client will. The formats and the client's checks are in [FORMAT.md](FORMAT.md).
 
-Needs Python 3.9+ and `pip install cryptography`. It runs the same on Linux, Windows and GitHub Actions runners.
+Needs Python 3.9+ and `pip install cryptography` (and `bsdiff4` for patches). It runs the same on Linux, Windows and GitHub Actions runners.
 
 In this repository, the published key list is `keys/keys.json` (with `keys/keys.json.sig`), and the root public key is `keys/root.pub`. Run the `keylist` and `sign keylist` commands with `--keylist ../keys/keys.json` and `../keys/keys.json`, or from inside `keys/`, then commit both files. Releases are normally published by the **Release** workflow (see the top-level README). The manual steps below are for when CI is unavailable.
 
@@ -53,6 +53,15 @@ python3 kawata_release.py verify --root-pub kawata-root.key.pub --manifest manif
     --stream dev --framework net8.0 --arch x64 --assets upload/
 ```
 Upload everything in `upload/`, plus `manifest.json`, `manifest.json.sig`, `keys.json` and `keys.json.sig`, to the release `dev-20261226.1`. Then replace those four files on the rolling release `dev-latest`.
+
+**Patches** (FORMAT.md section 4b): fetch the stream's 3 previous builds, then pass each to `manifest`. Players who have one of them download a small bsdiff patch per changed file instead of the file; anyone else, or any patch that fails a check, gets the full file.
+
+```bash
+python3 patch_bases.py --repo kawatapw/osu-Kawata --stream dev --version 20261226.1 --dir out --out bases
+python3 kawata_release.py manifest ... --assets-out upload/ \
+    --patch-base bases/dev-20261225.3 --patch-base bases/dev-20261225.2 --patch-base bases/dev-20261225.1
+```
+Making patches for a 68 MB file takes about a minute and 1.2 GB of memory per base.
 
 The manifest step leaves out user data and leftovers that may sit in a build folder: `*.cfg`, `*.db`, `*.osr`, logs, `Songs/`, `Skins/`, `Replays/` and the updater's own staging folders. Add more with `--exclude`.
 

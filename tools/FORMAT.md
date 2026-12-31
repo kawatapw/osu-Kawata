@@ -85,7 +85,7 @@ The signed message is a **context string plus the file's bytes**:
       "sha256": "<64 hex>",
       "asset": "<64 hex, same as sha256>",
       "patches": [
-        { "from": "<sha256 of the old file>", "asset": "<name>", "size": 4567, "sha256": "<sha256 of the patch>" }
+        { "from": "<sha256 of the old file>", "fromVersion": "20261225.3", "asset": "<sha256 of the patch>", "size": 4567, "sha256": "<sha256 of the patch>" }
       ]
     }
   ],
@@ -100,7 +100,7 @@ The signed message is a **context string plus the file's bytes**:
 - `framework` is `net48` or `net8.0`. `arch` is `x86` or `x64`.
 - `path` is relative to the install folder and uses `/` as its separator.
 - `asset` is the name of the download for that file. Full files are stored **under their SHA-256**, so asset names never contain characters a host might rewrite (GitHub changes some characters in asset names), and identical files dedupe.
-- `patches` is optional (phase 5). A patch applies only to a local file whose SHA-256 equals `from`, and the patched result must equal the file's `sha256`.
+- `patches` is optional. A patch applies only to a local file **at the same `path`** whose SHA-256 equals `from`, and the patched result must equal the file's `size` and `sha256`. Section 4b has the details.
 - `delete` is optional: files the update removes. Same path rules as `path`.
 - `fullInstall` is the manual-install zip shipped with every release.
 - `commit` is optional: the `osu-stable` commit the build came from.
@@ -148,6 +148,14 @@ Built by `kawata_release.py changelog` from the source branch's `changelog.d/` e
 - Releases from before the signed updater have `"tag": null` and `"backfilled": true`, and their entries have no `id`. They have no downloads.
 - An unknown `type`, `category` or tag id is drawn as `misc`. Clients show only their own stream's changelog.
 
+## 4b. Patches
+
+- **Format:** classic bsdiff 4: the `BSDIFF40` header (magic, then the control and diff block lengths and the new file's size as 8-byte sign-magnitude little-endian integers), then three bzip2 blocks. Python's `bsdiff4` writes it; the client's `BSPatcher` reads it.
+- **Which:** the release tool makes patches for each changed file from the **3 newest earlier releases of the same stream** (`--patch-base`, fetched by `tools/patch_bases.py`), nearest first. Bases with the same old file share one patch. A patch is kept only when it is under half the file's size (`--patch-max-ratio`), only for files up to 128 MiB old and new (`--patch-max-file`; bsdiff needs about 17 times the file size in memory), and only after the tool has applied it and got the new file back exactly. Patches stop once file and patch assets reach 900 (`--max-assets`; GitHub allows 1000 assets per release).
+- **Names:** stored under the patch's own SHA-256, like every other asset. `fromVersion` is the base's version, for logs only; clients don't trust or need it.
+- **Signing:** the patch list is part of `manifest.json`, so its signature covers each `from`, `size` and `sha256`, and the result is the file entry's own signed `sha256`.
+- **Clients without patch support** ignore the field (it is optional within format 1) and download the full file.
+
 ## 5. Where clients find things
 
 A **mirror** is a base URL. Files are laid out as `<mirror>/<tag>/<asset>`.
@@ -183,7 +191,7 @@ A mirror can then hold an update back only if every mirror does, and it can neve
    - no `..` segment, no leading `/` or `\`, no drive letter or `:`;
    - no `\`;
    - after joining with the install folder it still resolves inside it.
-6. Download each needed asset into staging. Its size and SHA-256 must match before it's used. For a patch, check the patch's hash, apply it, then check the result against the file's `sha256`; on any mismatch, fall back to the full file.
+6. Download each needed asset into staging. Its size and SHA-256 must match before it's used. A patch is used only when the local file at the same path hashes to its `from`. Check the patch's size and SHA-256, check that its header's new-file size equals the file's `size`, apply it into staging, then check the result against the file's `size` and `sha256`. **On any failure of a patch** (no matching `from`, a download error, a wrong hash, a corrupt patch, a wrong result), discard it and download the full file instead. A full file that fails its check fails the update as before.
 7. Only when **every** file is staged and verified, move them into place (and process `delete`).
 8. The changelog, if the manifest has one: download it like a file and check its size and SHA-256. It must be `kawata-changelog` for this stream. Show it only after this check; a changelog failure never blocks the update itself. Images are checked against `images` before they're shown.
 

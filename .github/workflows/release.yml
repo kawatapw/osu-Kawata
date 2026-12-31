@@ -13,6 +13,8 @@
 #   KAWATA_RELEASE_KEY     the CI release key (PEM), listed in keys/keys.json
 #   KAWATA_KEY_PASSPHRASE  its passphrase
 # Formats and the client's checks: tools/FORMAT.md.
+# Each changed file also gets bsdiff patches from the stream's 3 previous releases (tools/patch_bases.py); a client
+# that has one of those builds downloads the patch instead of the file, and the whole file if anything is off.
 
 name: Release
 
@@ -254,7 +256,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install the signing tool's dependencies
-        run: python -m pip install --disable-pip-version-check --no-input "cryptography==51.0.0" "PyYAML==6.0.5"
+        run: python -m pip install --disable-pip-version-check --no-input "cryptography==51.0.0" "PyYAML==6.0.5" "bsdiff4==1.4.4"
 
       - name: Fetch the stream's changelog so far
         run: |
@@ -282,9 +284,23 @@ jobs:
             --release-base "https://github.com/$GITHUB_REPOSITORY/releases/tag/" \
             --assets-out upload --out-dir .
 
+      - name: Fetch the previous builds to patch from
+        run: |
+          set -euo pipefail
+          # Only each base's manifest and its old files whose path changed. Never fails the release: without
+          # bases, every file downloads whole as before.
+          python release/tools/patch_bases.py --repo "$GITHUB_REPOSITORY" --stream "$STREAM" --version "$VERSION" \
+            --dir out --out bases --depth 3 \
+            || echo "::warning::could not fetch the previous builds; this release has no patches"
+
       - name: Write the manifest
         run: |
           set -euo pipefail
+          shopt -s nullglob
+          patch=()
+          for d in bases/*/; do
+            if [[ -f "$d/manifest.json" ]]; then patch+=(--patch-base "${d%/}"); fi
+          done
           for f in keys.json keys.json.sig root.pub; do
             [[ -s "release/keys/$f" ]] || { echo "::error::keys/$f is missing from this repository"; exit 1; }
           done
@@ -295,7 +311,7 @@ jobs:
             --min-keylist-serial "$serial" \
             --full-install "${{ steps.cfg.outputs.zip }}" \
             --commit "${{ steps.src.outputs.commit }}" --changelog changelog.json \
-            --assets-out upload --out manifest.json
+            "${patch[@]}" --assets-out upload --out manifest.json
 
       - name: Keep the build (dry run)
         if: inputs.dry_run
@@ -428,6 +444,7 @@ jobs:
             echo "- Source: \`osu-stable\` \`${{ steps.src.outputs.commit }}\` (${{ steps.cfg.outputs.ref }})"
             if [[ -f manifest.json ]]; then
               python -c 'import json; fs=json.load(open("manifest.json"))["files"]; print("- %d files, %.1f MB" % (len(fs), sum(f["size"] for f in fs) / 1e6))'
+              python -c 'import json; ps=[p for f in json.load(open("manifest.json"))["files"] for p in f.get("patches", [])]; print("- %d patches from %d earlier builds, %.1f kB" % (len(ps), len({p.get("fromVersion") for p in ps}), sum(p["size"] for p in ps) / 1e3))'
             fi
             if [[ "$DRY_RUN" == true ]]; then
               echo "- Dry run: nothing signed or published; the zip is in this run's artifacts for 7 days"

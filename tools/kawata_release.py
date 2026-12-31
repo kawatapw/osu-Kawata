@@ -5,12 +5,12 @@ Commands:
   genkey    Create an Ed25519 key pair (private key encrypted with a passphrase).
   pubkey    Show the public key and key id of a private key.
   keylist   Create or change keys.json (init / add / revoke). Signing is separate.
-  manifest  Build manifest.json for a build folder, and stage its assets.
+  manifest  Build manifest.json for a build folder, and stage its assets (and patches from earlier builds).
   sign      Sign keys.json (with a root key) or manifest.json (with a release key).
   verify    Check keys.json and a manifest exactly as the client will.
   changelog Build changelog.json and the release notes from changelog.d/ entries.
 
-Private keys are never printed. Requires: pip install cryptography (and PyYAML for changelog)
+Private keys are never printed. Requires: pip install cryptography (PyYAML for changelog, bsdiff4 for patches)
 """
 import argparse
 import base64
@@ -40,6 +40,7 @@ STREAMS = ("dev", "ce", "beta", "stable")
 FRAMEWORKS = ("net48", "net8.0")
 ARCHES = ("x86", "x64")
 VERSION_RE = re.compile(r"^\d{8}\.\d+$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 PASSPHRASE_ENV = "KAWATA_KEY_PASSPHRASE"
 CHANGELOG_TYPE = "kawata-changelog"
 
@@ -257,6 +258,83 @@ def excluded(rel, patterns):
     return any(fnmatch.fnmatchcase(rel, p) or fnmatch.fnmatchcase(rel.split("/")[-1], p) for p in patterns)
 
 
+def load_patch_base(path, stream, version, framework, arch):
+    """An earlier build to patch from: a folder with its manifest.json and the old files, named by asset."""
+    d = Path(path)
+    _, bm = load_json_bytes(d / "manifest.json")
+    if bm.get("type") != TYPES["manifest"] or bm.get("format") != FORMAT:
+        raise Fail(f"{d}/manifest.json is not a format {FORMAT} manifest")
+    got = (bm.get("stream"), bm.get("framework"), bm.get("arch"))
+    if got != (stream, framework, arch):
+        print(f"patches: skipping {d}: it is {'/'.join(map(str, got))}, this build is {stream}/{framework}/{arch}")
+        return None
+    if not VERSION_RE.match(str(bm.get("version", ""))) or version_key(bm["version"]) >= version_key(version):
+        print(f"patches: skipping {d}: version {bm.get('version')} is not older than {version}")
+        return None
+    return d, bm
+
+
+def make_patches(files, root, bases, assets_out, max_ratio, max_file, max_assets):
+    """Adds files[i]["patches"] from each base (nearest first); stages each patch in assets_out by its SHA-256.
+
+    A patch is kept only when it is smaller than max_ratio of the full file, and only for files (old and new) up to
+    max_file bytes. Every patch is applied once here and must give the new file exactly, or the build fails.
+    """
+    try:
+        import bsdiff4
+    except ImportError:
+        raise Fail("patches need the 'bsdiff4' package: pip install bsdiff4")
+    out = Path(assets_out)
+    assets = {f["asset"] for f in files}
+    made = skipped = 0
+    patch_bytes = full_bytes = 0
+    patched_files = set()
+    for d, bm in sorted(bases, key=lambda b: version_key(b[1]["version"]), reverse=True):
+        old_files = {f.get("path"): f for f in bm.get("files", [])}
+        for f in files:
+            old = old_files.get(f["path"])
+            if not old or old.get("sha256") == f["sha256"] or not HEX64_RE.match(str(old.get("sha256", ""))):
+                continue
+            if any(p["from"] == old["sha256"] for p in f.get("patches", [])):
+                continue  # an earlier base had the same old file
+            if f["size"] > max_file or old.get("size", 0) > max_file:
+                skipped += 1
+                continue
+            src = d / str(old.get("asset", old["sha256"]))
+            if not src.is_file():
+                continue  # the fetch step only brings the old files worth patching from
+            old_bytes = src.read_bytes()
+            if hashlib.sha256(old_bytes).hexdigest() != old["sha256"]:
+                print(f"patches: {src} does not match {bm['tag']}'s hash for {f['path']}; not patching from it")
+                continue
+            new_bytes = (root / f["path"]).read_bytes()
+            patch = bsdiff4.diff(old_bytes, new_bytes)
+            if len(patch) >= max_ratio * f["size"]:
+                skipped += 1
+                continue
+            if bsdiff4.patch(old_bytes, patch) != new_bytes:
+                raise Fail(f"the patch for {f['path']} from {bm['tag']} does not rebuild the file")
+            digest = hashlib.sha256(patch).hexdigest()
+            if digest not in assets:
+                if len(assets) >= max_assets:
+                    print(f"patches: stopped at {max_assets} assets (--max-assets); the rest download whole")
+                    return made
+                assets.add(digest)
+                dst = out / digest
+                if not dst.exists():
+                    dst.write_bytes(patch)
+            f.setdefault("patches", []).append(
+                {"from": old["sha256"], "fromVersion": bm["version"], "asset": digest, "size": len(patch), "sha256": digest})
+            made += 1
+            patch_bytes += len(patch)
+            full_bytes += f["size"]
+            patched_files.add(f["path"])
+    print(f"patches: {made} for {len(patched_files)} files from {len(bases)} earlier build(s), "
+          f"{patch_bytes / 1e3:.1f} kB in place of {full_bytes / 1e6:.1f} MB"
+          + (f"; {skipped} left out (too large, or not under {max_ratio:g} of the file)" if skipped else ""))
+    return made
+
+
 def cmd_manifest(args):
     if args.stream not in STREAMS:
         raise Fail(f"--stream must be one of {', '.join(STREAMS)}")
@@ -303,6 +381,15 @@ def cmd_manifest(args):
     if args.full_install:
         z = Path(args.full_install)
         m["fullInstall"] = {"asset": z.name, "size": z.stat().st_size, "sha256": sha256_file(z)}
+    if args.patch_base:
+        if not args.assets_out:
+            raise Fail("--patch-base needs --assets-out, where the patches are staged")
+        if not 0 < args.patch_max_ratio <= 1:
+            raise Fail("--patch-max-ratio must be above 0 and at most 1")
+        bases = [b for b in (load_patch_base(p, args.stream, args.version, args.framework, args.arch)
+                             for p in args.patch_base) if b]
+        Path(args.assets_out).mkdir(parents=True, exist_ok=True)
+        make_patches(files, root, bases, args.assets_out, args.patch_max_ratio, args.patch_max_file, args.max_assets)
     if args.assets_out:
         out = Path(args.assets_out)
         out.mkdir(parents=True, exist_ok=True)
@@ -377,31 +464,64 @@ def check_manifest(kl, m_path, expect, assets_dir):
     for f in m["files"]:
         if not safe_relpath(f["path"]):
             raise Fail(f"unsafe path in manifest: {f['path']!r}")
+        check_patch_entries(f)
     for d in m.get("delete", []):
         if not safe_relpath(d):
             raise Fail(f"unsafe delete path in manifest: {d!r}")
     if assets_dir:
-        for f in m["files"]:
-            a = Path(assets_dir) / f["asset"]
-            if not a.is_file():
-                raise Fail(f"missing asset {f['asset']} for {f['path']}")
-            if a.stat().st_size != f["size"] or sha256_file(a) != f["sha256"]:
-                raise Fail(f"asset for {f['path']} does not match its hash")
-        cl = m.get("changelog")
-        if cl:
-            a = Path(assets_dir) / cl["asset"]
-            if not a.is_file() or a.stat().st_size != cl["size"] or sha256_file(a) != cl["sha256"]:
-                raise Fail("the changelog asset is missing or does not match its hash")
-            _, doc = load_json_bytes(a)
-            if doc.get("type") != CHANGELOG_TYPE or doc.get("stream") != m["stream"]:
-                raise Fail("the changelog asset is for another stream")
-            for r in doc.get("releases", []):
-                for e in r.get("entries", []):
-                    for img in e.get("images", []):
-                        ia = Path(assets_dir) / img["asset"]
-                        if ia.is_file() and (ia.stat().st_size != img["size"] or sha256_file(ia) != img["sha256"]):
-                            raise Fail(f"changelog image {img['asset']} does not match its hash")
+        check_assets(m, assets_dir)
     return m
+
+
+def check_patch_entries(f):
+    """FORMAT.md section 4: the shape of files[].patches, as the client parses it."""
+    patches = f.get("patches", [])
+    if not isinstance(patches, list):
+        raise Fail(f"{f['path']}: patches is not a list")
+    seen = set()
+    for p in patches:
+        if not isinstance(p, dict):
+            raise Fail(f"{f['path']}: a patch entry is not an object")
+        for k in ("from", "sha256"):
+            if not HEX64_RE.match(str(p.get(k, ""))):
+                raise Fail(f"{f['path']}: patch {k} is not 64 lowercase hex characters")
+        if not safe_relpath(str(p.get("asset", ""))) or "/" in str(p.get("asset", "")):
+            raise Fail(f"{f['path']}: unsafe patch asset name {p.get('asset')!r}")
+        if not isinstance(p.get("size"), int) or isinstance(p.get("size"), bool) or p["size"] <= 0:
+            raise Fail(f"{f['path']}: patch size is missing or invalid")
+        if p["from"] == f["sha256"] or p["from"] in seen:
+            raise Fail(f"{f['path']}: patch from {p['from'][:12]} is listed twice or patches the file to itself")
+        seen.add(p["from"])
+
+
+def check_assets(m, assets_dir):
+    """Every asset the manifest names, downloaded into assets_dir, matches its size and hash."""
+    for f in m["files"]:
+        a = Path(assets_dir) / f["asset"]
+        if not a.is_file():
+            raise Fail(f"missing asset {f['asset']} for {f['path']}")
+        if a.stat().st_size != f["size"] or sha256_file(a) != f["sha256"]:
+            raise Fail(f"asset for {f['path']} does not match its hash")
+        for p in f.get("patches", []):
+            pa = Path(assets_dir) / p["asset"]
+            if not pa.is_file():
+                raise Fail(f"missing patch {p['asset']} for {f['path']}")
+            if pa.stat().st_size != p["size"] or sha256_file(pa) != p["sha256"]:
+                raise Fail(f"patch {p['asset']} for {f['path']} does not match its hash")
+    cl = m.get("changelog")
+    if cl:
+        a = Path(assets_dir) / cl["asset"]
+        if not a.is_file() or a.stat().st_size != cl["size"] or sha256_file(a) != cl["sha256"]:
+            raise Fail("the changelog asset is missing or does not match its hash")
+        _, doc = load_json_bytes(a)
+        if doc.get("type") != CHANGELOG_TYPE or doc.get("stream") != m["stream"]:
+            raise Fail("the changelog asset is for another stream")
+        for r in doc.get("releases", []):
+            for e in r.get("entries", []):
+                for img in e.get("images", []):
+                    ia = Path(assets_dir) / img["asset"]
+                    if ia.is_file() and (ia.stat().st_size != img["size"] or sha256_file(ia) != img["sha256"]):
+                        raise Fail(f"changelog image {img['asset']} does not match its hash")
 
 
 def cmd_verify(args):
@@ -413,7 +533,9 @@ def cmd_verify(args):
         m = check_manifest(kl, Path(args.manifest), expect, args.assets)
         if args.installed_version and version_key(m["version"]) <= version_key(args.installed_version):
             raise Fail(f"manifest version {m['version']} is not newer than installed {args.installed_version}")
+        patches = sum(len(f.get("patches", [])) for f in m["files"])
         print(f"OK  manifest: {m['tag']} ({m['framework']}/{m['arch']}), {len(m['files'])} files"
+              + (f", {patches} patches" if patches else "")
               + (", changelog" if m.get("changelog") else "")
               + (", all assets match" if args.assets else ""))
 
@@ -677,6 +799,13 @@ def main():
     p.add_argument("--assets-out", help="copy files here named by SHA-256, ready to upload")
     p.add_argument("--commit", help="the source commit the build came from (40 hex)")
     p.add_argument("--changelog", help="this release's changelog.json, listed by hash so the signature covers it")
+    p.add_argument("--patch-base", action="append",
+                   help="an earlier build of this stream to patch from: a folder with its manifest.json and old files "
+                        "named by asset (repeatable; tools/patch_bases.py fetches them)")
+    p.add_argument("--patch-max-ratio", type=float, default=0.5, help="keep a patch only below this share of the file")
+    p.add_argument("--patch-max-file", type=int, default=128 << 20, help="don't patch files larger than this (bytes)")
+    p.add_argument("--max-assets", type=int, default=900,
+                   help="stop adding patches at this many file and patch assets (GitHub allows 1000 per release)")
     p.add_argument("--out", default="manifest.json")
     p.set_defaults(fn=cmd_manifest)
 
